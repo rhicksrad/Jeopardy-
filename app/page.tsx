@@ -299,6 +299,16 @@ export default function Home() {
     setFinalScored(new Set());
   };
 
+  const confirmResetBoard = () => {
+    if (window.confirm('Reset this game? This will clear every score and reopen every clue.')) resetBoard();
+  };
+
+  const confirmReturnToLobby = () => {
+    const gameHasStarted = remoteSessionCode || used.size > 0 || teams.some((team) => team.score !== 0);
+    if (gameHasStarted && !window.confirm('Leave this game? The phone controller will close and the current scores will not be saved.')) return;
+    returnToLobby();
+  };
+
   if (displayCode) return <RemoteDisplay code={displayCode} />;
 
   if (screen === 'lobby') {
@@ -373,7 +383,7 @@ export default function Home() {
             <p>The website tracks board control, buzz order, lockouts, rebounds, and scoring while students use physical whistles.</p>
           </div>
           <div className="flow-grid">
-            <article className="flow-step"><span className="flow-number">1</span><div><strong>Control chooses</strong><p>The highlighted team selects the next clue. Team 1 starts the game.</p></div></article>
+            <article className="flow-step"><span className="flow-number">1</span><div><strong>Control only picks</strong><p>The highlighted team selects the next clue, but does not own the answer. Team 1 starts the game.</p></div></article>
             <article className="flow-step"><span className="flow-number">2</span><div><strong>Everyone can whistle</strong><p>After the clue is read, the teacher clicks the team that buzzed first.</p></div></article>
             <article className="flow-step"><span className="flow-number">3</span><div><strong>Correct takes control</strong><p>A miss locks that team out for the clue; remaining teams may rebound.</p></div></article>
           </div>
@@ -422,12 +432,13 @@ export default function Home() {
               </article>
             ))}
           </div>
-          <div className="setup-rules"><span>① Control team chooses</span><span>② All teams whistle</span><span>③ Correct team takes control</span></div>
+          <div className="setup-rules"><span>① Control team picks a clue</span><span>② All teams may answer</span><span>③ Correct team picks next</span></div>
           {remoteError && <p className="remote-error setup-error" role="alert">{remoteError}</p>}
           <div className="setup-launch-grid">
             <button type="button" className="start-game-button local-start-button" onClick={startGame}><span><small>One screen</small>Start on this device</span><b>→</b></button>
             <button type="button" className="start-game-button remote-start-button" onClick={startRemoteGame} disabled={remoteStarting}><span><small>Recommended</small>{remoteStarting ? 'Creating classroom…' : 'Control from this phone'}</span><b>📱</b></button>
           </div>
+          <p className="setup-device-note"><strong>Typical classroom:</strong> choose “Control from this phone,” then enter the code on the classroom projector.</p>
         </section>
       </main>
     );
@@ -439,17 +450,17 @@ export default function Home() {
         <section className="remote-host-bar" aria-label="Phone controller connection">
           <div className="remote-host-status"><span className="status-dot" /><div><small>Phone controller · live</small><strong>Projector code {remoteSessionCode}</strong></div></div>
           <details>
-            <summary>Connect projector</summary>
+            <summary>Set up projector</summary>
             <div className="projector-connect-card">
               <QRCodeSVG value={`${window.location.origin}${window.location.pathname}?display=${remoteSessionCode}`} size={126} bgColor="#ffffff" fgColor="#03143f" level="M" />
-              <div><span>On the projector</span><strong>{remoteSessionCode}</strong><p>Open this site and enter the code, or scan this QR code with the projector device.</p><a href={`${window.location.pathname}?display=${remoteSessionCode}`} target="_blank" rel="noreferrer">Preview projector view ↗</a></div>
+              <div><span>On the projector</span><strong>{remoteSessionCode}</strong><ol><li>Open this same website.</li><li>Enter this code under “Join a teacher’s live game.”</li></ol><a href={`${window.location.pathname}?display=${remoteSessionCode}`} target="_blank" rel="noreferrer">Test the projector view ↗</a></div>
             </div>
           </details>
           {remoteError && <p className="remote-host-error" role="alert">{remoteError}</p>}
         </section>
       )}
       <header className="topbar">
-        <button type="button" className="brand-mark" onClick={returnToLobby} aria-label="Return to game lobby">V</button>
+        <button type="button" className="brand-mark" onClick={confirmReturnToLobby} aria-label="Leave game and return to lobby" title="Leave game">V</button>
         <div className="game-title-block">
           <p className="eyebrow">{currentGame.chapterRange}</p>
           <h1>{currentGame.title}</h1>
@@ -457,16 +468,16 @@ export default function Home() {
         </div>
         <div className="toolbar">
           <span className="progress-chip">{completed}/{clueCount} clues</span>
-          <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Enter fullscreen">⛶</button>
-          <button type="button" onClick={resetBoard} aria-label="Reset scores and board">↻</button>
-          <button type="button" onClick={returnToLobby} aria-label="Choose another game">×</button>
+          <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
+          <button type="button" onClick={confirmResetBoard} aria-label="Reset scores and board" title="Reset game">↻</button>
+          <button type="button" onClick={confirmReturnToLobby} aria-label="Leave game and choose another game" title="Leave game">×</button>
         </div>
       </header>
 
       <section className="score-strip" aria-label="Team scores and board control">
         {teams.map((team, index) => (
           <button type="button" key={`${team.color}-${team.name}`} className={`team-score ${controllingTeam === index ? 'active' : ''}`} onClick={() => setControllingTeam(index)} style={{ '--team-color': team.color } as React.CSSProperties} aria-label={`Give board control to ${team.name}`}>
-            <span className="score-team-name"><em>{team.avatar}</em>{controllingTeam === index ? (remoteSessionCode ? 'Control · ' : 'Chooses next · ') : ''}{team.name}</span>
+            <span className="score-team-name"><em>{team.avatar}</em>{controllingTeam === index ? (remoteSessionCode ? 'Picks next · ' : 'Chooses next · ') : ''}{team.name}</span>
             <strong>{money(team.score)}</strong>
           </button>
         ))}
@@ -474,6 +485,8 @@ export default function Home() {
           <span>Final Case</span><strong>★</strong>
         </button>
       </section>
+
+      {remoteSessionCode && <section className="phone-answer-rule" aria-label="Teacher's next step"><span className="teacher-step-number">1</span><div><small>Teacher’s next step</small><strong>Ask {teams[controllingTeam].avatar} {teams[controllingTeam].name} to pick any clue</strong><b>They pick only—all 3 teams may answer.</b></div></section>}
 
       <section className={`board ${currentGame.categories.length === 1 ? 'focus-board' : ''}`} style={{ '--columns': currentGame.categories.length } as React.CSSProperties} aria-label={`${currentGame.title} game board`}>
         {currentGame.categories.map((categoryItem, categoryIndex) => (
@@ -512,16 +525,17 @@ export default function Home() {
               </div>
             )}
             <div className="clue-body">
+              {remoteSessionCode && <div className="teacher-action-card" aria-live="polite"><span>{revealed ? '4' : openClue.dailyDouble ? '2' : buzzerTeam === null ? '2' : '3'}</span><div><small>Teacher’s next step</small><strong>{revealed ? 'Read the response aloud, then return to the board.' : openClue.dailyDouble ? `Enter the wager, read the clue, then score ${teams[controllingTeam].name}.` : buzzerTeam === null ? (lockedOut.size > 0 ? 'Rebound is open. Tap the next eligible team that whistles.' : 'Read the clue aloud. Tap whichever team whistles first.') : `Listen to ${teams[buzzerTeam].name}’s response, then mark it below.`}</strong></div></div>}
               <p className="clue-type">{revealed ? 'Correct response' : 'Clue'}</p>
               <h2 id="clue-heading">{revealed ? openClue.clue.response : openClue.clue.clue}</h2>
               {remoteSessionCode && !revealed && <div className="instructor-key"><span>Private teacher key · not sent to projector</span><strong>{openClue.clue.response}</strong><small>{openClue.clue.source}</small></div>}
               {!revealed && !openClue.dailyDouble && (
                 <div className="buzz-panel" aria-label="Select the first team to buzz">
-                  <p>Who whistled first?</p>
+                  <p><strong>Open buzz-in · all 3 teams may answer</strong><span>The control team only picked the clue. Tap whichever team whistles first.</span></p>
                   <div className="buzz-options">
                     {teams.map((team, index) => {
                       const isLocked = lockedOut.has(index);
-                      return <button type="button" key={team.color} className={`buzz-team-button ${buzzerTeam === index ? 'selected' : ''} ${isLocked ? 'locked' : ''}`} disabled={isLocked} onClick={() => setBuzzerTeam(index)} style={{ '--team-color': team.color } as React.CSSProperties}><span>{team.avatar}</span><strong>{team.name}</strong><small>{isLocked ? 'Locked out' : buzzerTeam === index ? 'Buzzed first' : 'Select buzzer'}</small></button>;
+                      return <button type="button" key={team.color} className={`buzz-team-button ${buzzerTeam === index ? 'selected' : ''} ${isLocked ? 'locked' : ''}`} disabled={isLocked} onClick={() => setBuzzerTeam(index)} style={{ '--team-color': team.color } as React.CSSProperties}><span>{team.avatar}</span><strong>{team.name}</strong><small>{isLocked ? 'Locked out' : buzzerTeam === index ? 'Buzzed first' : 'Eligible · tap on whistle'}</small></button>;
                     })}
                   </div>
                 </div>
@@ -534,12 +548,12 @@ export default function Home() {
             <div className="clue-actions">
               {!revealed ? (
                 <>
-                  <button type="button" className="secondary-button" onClick={() => resolveClue(`No team answered. ${teams[controllingTeam].name} keeps board control.`)}>No answer · show response</button>
+                  <button type="button" className="secondary-button" onClick={() => resolveClue(`No team answered. ${teams[controllingTeam].name} keeps board control.`)}>No more answers · reveal response</button>
                   <div className="scoring-team"><span>{openClue.dailyDouble ? 'Answering team' : buzzerTeam === null ? 'Waiting for a whistle' : 'First buzzer'}</span><strong style={{ color: buzzerTeam === null ? '#91a4cd' : teams[buzzerTeam].color }}>{buzzerTeam === null ? 'Select a team above' : `${teams[buzzerTeam].avatar} ${teams[buzzerTeam].name}`}</strong></div>
-                  <button type="button" className="incorrect-button" onClick={() => scoreClue(false)} disabled={buzzerTeam === null}>Missed −{money(openClue.dailyDouble ? wager : openClue.clue.value)}</button>
-                  <button type="button" className="correct-button" onClick={() => scoreClue(true)} disabled={buzzerTeam === null}>Correct +{money(openClue.dailyDouble ? wager : openClue.clue.value)}</button>
+                  <button type="button" className="incorrect-button" onClick={() => scoreClue(false)} disabled={buzzerTeam === null}>Mark missed −{money(openClue.dailyDouble ? wager : openClue.clue.value)}</button>
+                  <button type="button" className="correct-button" onClick={() => scoreClue(true)} disabled={buzzerTeam === null}>Mark correct +{money(openClue.dailyDouble ? wager : openClue.clue.value)}</button>
                 </>
-              ) : <button type="button" className="primary-button return-board-button" onClick={closeResolved}>Return to board</button>}
+              ) : <button type="button" className="primary-button return-board-button" onClick={closeResolved}>Done · return to board</button>}
             </div>
           </section>
         </div>
@@ -553,20 +567,24 @@ export default function Home() {
               <button type="button" onClick={() => setFinalOpen(false)} aria-label="Close final case">×</button>
             </div>
             <div className="clue-body">
+              {remoteSessionCode && <div className="teacher-action-card"><span>★</span><div><small>Final Case</small><strong>{finalRevealed ? 'Read the response, then mark each team Missed or Correct below.' : 'Enter each wager, read the clue, then reveal the response when time is up.'}</strong></div></div>}
               <p className="clue-type">{finalRevealed ? 'Correct response' : 'Final clinical challenge'}</p>
               <h2 id="final-heading">{finalRevealed ? currentGame.final.response : currentGame.final.clue}</h2>
               {remoteSessionCode && !finalRevealed && <div className="instructor-key final-instructor-key"><span>Private teacher key · not sent to projector</span><strong>{currentGame.final.response}</strong><small>{currentGame.final.source}</small></div>}
               {finalRevealed ? <div className="source-card"><span>Textbook source</span><strong>{currentGame.final.source}</strong></div> : <div className="final-wagers"><p>Enter each team’s private wager</p>{teams.map((team, index) => <label key={team.color}><span style={{ color: team.color }}>{team.avatar} {team.name}</span><input type="number" min="0" max={Math.max(0, team.score)} step="100" value={finalWagers[index]} onChange={(event) => setFinalWagers((previous) => previous.map((item, wagerIndex) => wagerIndex === index ? Math.max(0, Math.min(Math.max(0, team.score), Number(event.target.value))) : item))} /></label>)}</div>}
             </div>
             <div className="final-actions">
-              {!finalRevealed ? <button type="button" className="primary-button" onClick={() => setFinalRevealed(true)}>Reveal final response</button> : teams.map((team, index) => (
-                <div className={`final-team-row ${finalScored.has(index) ? 'scored' : ''}`} key={team.name}>
-                  <strong style={{ color: team.color }}>{team.avatar} {team.name}</strong>
-                  <span>{money(team.score)} · wager {money(finalWagers[index])}</span>
-                  <button type="button" onClick={() => scoreFinal(index, false)} disabled={finalScored.has(index)} aria-label={`Mark ${team.name} missed Final Case`}>−</button>
-                  <button type="button" onClick={() => scoreFinal(index, true)} disabled={finalScored.has(index)} aria-label={`Mark ${team.name} correct in Final Case`}>+</button>
-                </div>
-              ))}
+              {!finalRevealed ? <button type="button" className="primary-button" onClick={() => setFinalRevealed(true)}>Reveal final response</button> : <>
+                {teams.map((team, index) => (
+                  <div className={`final-team-row ${finalScored.has(index) ? 'scored' : ''}`} key={team.name}>
+                    <strong style={{ color: team.color }}>{team.avatar} {team.name}</strong>
+                    <span>{money(team.score)} · wager {money(finalWagers[index])}</span>
+                    <button type="button" onClick={() => scoreFinal(index, false)} disabled={finalScored.has(index)} aria-label={`Mark ${team.name} missed Final Case`}>Missed</button>
+                    <button type="button" onClick={() => scoreFinal(index, true)} disabled={finalScored.has(index)} aria-label={`Mark ${team.name} correct in Final Case`}>Correct</button>
+                  </div>
+                ))}
+                <button type="button" className="secondary-button" onClick={() => setFinalOpen(false)}>Done · show final scores</button>
+              </>}
             </div>
           </section>
         </div>

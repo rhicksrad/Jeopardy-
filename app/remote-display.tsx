@@ -104,6 +104,8 @@ export function RemoteDisplay({ code }: { code: string }) {
             <div className="clue-body">
               <p className="clue-type">{state.openClue.revealed ? 'Correct response' : 'Clue'}</p>
               <h2 id="remote-clue-heading">{state.openClue.revealed ? state.openClue.response : state.openClue.clue}</h2>
+              {!state.openClue.revealed && !state.openClue.dailyDouble && state.openClue.buzzerTeam === null && <div className="open-buzz-banner"><strong>Open buzz-in</strong><span>All 3 teams may whistle and answer</span></div>}
+              {!state.openClue.revealed && state.openClue.dailyDouble && <div className="open-buzz-banner clinical-double-owner"><strong>Clinical Double</strong><span>{activeTeam.avatar} {activeTeam.name} answers alone</span></div>}
               {!state.openClue.revealed && state.openClue.buzzerTeam !== null && <div className="display-buzzer" style={{ '--team-color': state.teams[state.openClue.buzzerTeam].color } as React.CSSProperties}><span>{state.teams[state.openClue.buzzerTeam].avatar}</span><strong>{state.teams[state.openClue.buzzerTeam].name}</strong><small>buzzed first</small></div>}
               {state.openClue.resolutionNote && <div className={state.openClue.revealed ? 'resolution-banner' : 'rebound-note'}>{state.openClue.resolutionNote}</div>}
               {state.openClue.revealed && state.openClue.source && <div className="source-card"><span>Textbook source</span><strong>{state.openClue.source}</strong></div>}

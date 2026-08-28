@@ -149,6 +149,8 @@ button { color: inherit; }
 .avatar-options button.selected { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 20%, #081c42); box-shadow: inset 0 0 0 1px var(--team-color); }
 .setup-rules { display: flex; justify-content: center; gap: 24px; margin: 22px 0 14px; color: #8ca1cd; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .setup-launch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.setup-device-note { margin: 10px 0 0; color: #7890be; font-size: 9px; line-height: 1.45; text-align: center; }
+.setup-device-note strong { color: #9fb5df; }
 .start-game-button { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid var(--gold); border-radius: 8px; background: var(--gold); color: #1d170a; cursor: pointer; padding: 13px 16px; font-weight: 900; text-align: left; }
 .start-game-button span { display: grid; gap: 2px; }
 .start-game-button small { font-size: 7px; font-weight: 900; letter-spacing: .1em; opacity: .68; text-transform: uppercase; }
@@ -173,7 +175,7 @@ button { color: inherit; }
 .projector-connect-card > div { display: flex; flex-direction: column; }
 .projector-connect-card span { color: #73b798; font-size: 7px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
 .projector-connect-card strong { color: var(--gold); font: 800 25px Georgia, serif; letter-spacing: .1em; }
-.projector-connect-card p { margin: 7px 0; color: #88ad9c; font-size: 9px; line-height: 1.4; }
+.projector-connect-card ol { margin: 7px 0 7px 16px; padding: 0; color: #9bc4b1; font-size: 9px; line-height: 1.45; }
 .projector-connect-card a { margin-top: auto; color: #94e4bb; font-size: 9px; font-weight: 800; }
 .remote-host-error { grid-column: 1 / -1; margin: 0; color: #ffb9c0; font-size: 9px; }
 .topbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 15px; max-width: 1540px; margin: 0 auto 14px; }
@@ -187,6 +189,12 @@ button { color: inherit; }
 .progress-chip { margin-right: 3px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; color: #8ea4d2; font-size: 9px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
 
 .score-strip { display: grid; grid-template-columns: repeat(3, 1fr) 115px; max-width: 1540px; margin: 0 auto 9px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, .25); overflow: hidden; }
+.phone-answer-rule { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 10px; max-width: 1540px; margin: 0 auto 9px; border: 1px solid rgba(75, 218, 151, .27); border-radius: 7px; background: rgba(12, 78, 57, .42); padding: 8px 11px; }
+.teacher-step-number, .teacher-action-card > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #40ce86; color: #062518; font-size: 13px; font-weight: 950; }
+.phone-answer-rule div, .teacher-action-card div { display: grid; gap: 2px; }
+.phone-answer-rule small, .teacher-action-card small { color: #70bd99; font-size: 7px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+.phone-answer-rule strong { color: #d8f7e8; font: 700 12px Georgia, serif; }
+.phone-answer-rule b { color: var(--gold); font-size: 8px; letter-spacing: .04em; text-transform: uppercase; }
 .team-score { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 47px; border: 0; border-right: 1px solid var(--line); background: transparent; cursor: pointer; padding: 8px 14px; }
 .team-score::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--team-color); transform: scaleX(0); transition: transform .15s ease; }
 .team-score.active { background: rgba(255,255,255,.055); }
@@ -214,20 +222,24 @@ button { color: inherit; }
 .status-dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #40ce86; box-shadow: 0 0 8px #40ce86; }
 
 .modal-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(1, 5, 16, .88); backdrop-filter: blur(9px); z-index: 10; }
-.clue-card { width: min(920px, 100%); min-height: min(590px, 88vh); display: grid; grid-template-rows: auto 1fr auto; border: 2px solid #557ce0; border-radius: 10px; background: radial-gradient(circle at 50% 20%, #1244b2, #031d67 68%); box-shadow: 0 35px 100px #000; overflow: hidden; }
+.clue-card { width: min(920px, 100%); min-height: min(590px, calc(100dvh - 44px)); max-height: calc(100dvh - 44px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border: 2px solid #557ce0; border-radius: 10px; background: radial-gradient(circle at 50% 20%, #1244b2, #031d67 68%); box-shadow: 0 35px 100px #000; overflow: hidden; }
 .clue-card-top { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.16); }
 .clue-card-top p { margin: 0; color: var(--gold); font-size: 9px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
 .clue-card-top p span { color: #7292db; margin: 0 5px; }
 .clue-card-top button { border: 0; background: transparent; color: #8fa8dc; cursor: pointer; font-size: 23px; line-height: 1; }
-.clue-body { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: clamp(28px, 6vw, 76px); text-align: center; }
+.clue-body { display: flex; min-height: 0; flex-direction: column; justify-content: center; align-items: center; overflow-y: auto; padding: clamp(28px, 6vw, 76px); text-align: center; }
 .clue-type { margin: 0 0 18px; color: #8fb4ff; font-size: 9px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
 .clue-body h2 { max-width: 790px; margin: 0; font: 700 clamp(25px, 4.2vw, 45px)/1.19 Georgia, serif; text-shadow: 0 3px 0 #000; }
+.teacher-action-card { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 9px; width: min(720px, 100%); margin: 0 auto 18px; border: 1px solid rgba(75, 218, 151, .35); border-radius: 8px; background: rgba(5, 51, 39, .72); padding: 8px 10px; text-align: left; }
+.teacher-action-card strong { color: #e5fff1; font-size: 10px; line-height: 1.35; }
 .instructor-key { display: grid; gap: 5px; width: min(720px, 100%); margin-top: 22px; border: 2px solid #4fd495; border-radius: 9px; background: rgba(4, 35, 31, .88); padding: 13px 15px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,.24); }
 .instructor-key span { color: #70cea3; font-size: 7px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
 .instructor-key strong { color: #effff7; font: 700 18px Georgia, serif; }
 .instructor-key small { color: #79a995; font-size: 8px; }
 .buzz-panel { width: min(720px, 100%); margin-top: 32px; }
-.buzz-panel > p { margin: 0 0 9px; color: #8fb4ff; font-size: 8px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+.buzz-panel > p { display: grid; gap: 3px; margin: 0 0 9px; color: #8fb4ff; font-size: 8px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.buzz-panel > p strong { color: #87efba; font-size: 9px; }
+.buzz-panel > p span { color: #8fb4ff; font-size: 7px; letter-spacing: .05em; }
 .buzz-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .buzz-team-button { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 8px; border: 1px solid #4168bb; border-radius: 8px; background: rgba(1, 16, 55, .76); cursor: pointer; padding: 10px 12px; text-align: left; }
 .buzz-team-button > span { grid-row: 1 / 3; font-size: 24px; }
@@ -267,7 +279,7 @@ button { color: inherit; }
 .final-wagers input { width: 100%; border: 1px solid #4c6194; border-radius: 5px; background: #081734; color: var(--gold); padding: 7px; font-weight: 900; }
 .final-actions { display: grid; gap: 6px; padding: 13px 16px; border-top: 1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.2); }
 .final-actions > button { justify-self: end; }
-.final-team-row { display: grid; grid-template-columns: 1fr minmax(150px, auto) 34px 34px; align-items: center; gap: 7px; min-height: 41px; border: 1px solid rgba(255,255,255,.09); border-radius: 6px; padding: 6px 8px 6px 12px; }
+.final-team-row { display: grid; grid-template-columns: 1fr minmax(150px, auto) 68px 68px; align-items: center; gap: 7px; min-height: 41px; border: 1px solid rgba(255,255,255,.09); border-radius: 6px; padding: 6px 8px 6px 12px; }
 .final-team-row strong { font: 700 14px Georgia, serif; }
 .final-team-row span { color: #d6e1f8; font-weight: 900; text-align: right; }
 .final-team-row button { height: 29px; border: 1px solid #4e6ba7; border-radius: 5px; background: #0c265d; cursor: pointer; font-weight: 900; }
@@ -294,6 +306,11 @@ button { color: inherit; }
 .display-buzzer > span { grid-row: 1 / 3; font-size: 26px; }
 .display-buzzer strong { color: var(--team-color); font: 700 15px Georgia, serif; }
 .display-buzzer small { color: #87a0d2; font-size: 7px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.open-buzz-banner { display: grid; gap: 3px; width: min(560px, 100%); margin-top: 26px; border: 1px solid #4ed18e; border-radius: 8px; background: rgba(21, 121, 76, .2); padding: 12px 16px; text-align: center; }
+.open-buzz-banner strong { color: #8cf0bd; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+.open-buzz-banner span { color: #e0fff0; font: 700 16px Georgia, serif; }
+.clinical-double-owner { border-color: #c89b36; background: rgba(151, 104, 12, .18); }
+.clinical-double-owner strong { color: var(--gold); }
 .projector-status { border-top: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.18); padding: 16px; color: #7993c7; font-size: 9px; font-weight: 900; letter-spacing: .1em; text-align: center; text-transform: uppercase; }
 
 @media (max-width: 920px) {
@@ -356,7 +373,7 @@ button { color: inherit; }
   .remote-host-shell .toolbar { grid-column: 1 / -1; justify-content: flex-end; }
   .instructor-key strong { font-size: 15px; }
   .buzz-options { grid-template-columns: 1fr; }
-  .final-team-row { grid-template-columns: 1fr 34px 34px; }
+  .final-team-row { grid-template-columns: 1fr 68px 68px; }
   .final-team-row > span { grid-column: 1 / -1; grid-row: 2; text-align: left; }
 
   /* The remote host is a purpose-built phone control surface, not a squeezed projector board. */
@@ -367,7 +384,7 @@ button { color: inherit; }
   .remote-host-shell .projector-connect-card { grid-template-columns: 82px 1fr; gap: 10px; padding: 10px; }
   .remote-host-shell .projector-connect-card svg { width: 82px; height: 82px; }
   .remote-host-shell .projector-connect-card strong { font-size: 21px; }
-  .remote-host-shell .projector-connect-card p { margin: 4px 0; }
+  .remote-host-shell .projector-connect-card ol { margin: 4px 0 4px 14px; font-size: 8px; }
 
   .remote-host-shell .topbar { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 7px; }
   .remote-host-shell .brand-mark { width: 34px; height: 34px; font-size: 19px; }
@@ -384,6 +401,9 @@ button { color: inherit; }
   .remote-host-shell .team-score span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
   .remote-host-shell .team-score strong { font-size: 17px; }
   .remote-host-shell .final-button { min-height: 44px; }
+  .remote-host-shell .phone-answer-rule { grid-template-columns: 30px 1fr; gap: 7px; margin-bottom: 7px; padding: 8px 10px; text-align: left; }
+  .remote-host-shell .phone-answer-rule strong { font-size: 11px; }
+  .remote-host-shell .phone-answer-rule b { font-size: 7px; }
 
   .remote-host-shell .board { grid-template-columns: 1fr; gap: 5px; overflow: visible; padding: 4px; }
   .remote-host-shell .category-column { min-width: 0; grid-template-columns: minmax(74px, 1.25fr) repeat(5, minmax(0, .75fr)); grid-template-rows: 58px; gap: 3px; }
@@ -401,6 +421,7 @@ button { color: inherit; }
   .remote-host-shell .phone-clue-card .clue-card-top button { width: 44px; height: 44px; margin: -7px -8px -7px 0; }
   .remote-host-shell .phone-clue-card .clue-body { display: block; overflow-y: auto; padding: 18px 13px 24px; text-align: left; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .remote-host-shell .phone-clue-card .clue-type { margin-bottom: 9px; }
+  .remote-host-shell .teacher-action-card { margin-bottom: 14px; }
   .remote-host-shell .phone-clue-card .clue-body h2 { max-width: none; font-size: clamp(20px, 6.2vw, 27px); line-height: 1.18; text-align: left; }
   .remote-host-shell .instructor-key { width: 100%; margin-top: 15px; border-width: 1px; padding: 11px 12px; }
   .remote-host-shell .instructor-key strong { font-size: 16px; line-height: 1.3; }
@@ -429,7 +450,7 @@ button { color: inherit; }
   .remote-host-shell .final-actions { max-height: 42vh; overflow-y: auto; padding: 9px 9px max(9px, env(safe-area-inset-bottom)); }
   .remote-host-shell .final-actions > button { width: 100%; min-height: 48px; }
   .remote-host-shell .final-team-row { min-height: 58px; }
-  .remote-host-shell .final-team-row button { width: 44px; height: 44px; }
+  .remote-host-shell .final-team-row button { width: 68px; height: 44px; font-size: 8px; }
 }
 
 @media (pointer: coarse) {
