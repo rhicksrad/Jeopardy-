@@ -1,1 +1,416 @@
-m´ÎàßΩ©bu™‡∫gßµ™i˛ñ†z€1R∆†y∂¨{ÆvÁ∫h¢ù¯•zä.µ¯•y∂Îy©≠Ê§zw(uÁh∫⁄n∂Íbû⁄%äw¨°˘^ûaûÈÉu◊ú°◊ùy z)È∫ÿazZ]ä ek+aä…û≤∆†z(ß¶Îbûõ≠~)^uÁ⁄∫[_¢ª-v)Ë¢Îi∫⁄.∂õ≠~)^uÁ⁄∫[_¢ª-vã≠
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { firstHalfGames, type Category, type Clue, type Game } from './game-data';
+import { secondHalfGames } from './game-data-2';
+
+const allGames = [...firstHalfGames, ...secondHalfGames];
+const allCategories = allGames.flatMap((game) => game.categories.map((item) => ({ ...item, gameTitle: game.title })));
+
+type Team = { name: string; score: number; color: string; avatar: string };
+type OpenClue = { clue: Clue; category: Category; key: string; dailyDouble: boolean };
+
+const initialTeams: Team[] = [
+  { name: 'Blue Boluses', score: 0, color: '#45a5ff', avatar: 'üêï' },
+  { name: 'Gold Gauze', score: 0, color: '#ffca3a', avatar: 'üêà' },
+  { name: 'Coral Crash Cart', score: 0, color: '#ff6f61', avatar: 'ü©∫' },
+];
+
+const avatarChoices = ['üêï', 'üêà', 'ü©∫', 'üöë', 'ü´Ä', 'üêæ'];
+
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const next = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[next]] = [copy[next], copy[index]];
+  }
+  return copy;
+}
+
+function makeMashup(): Game {
+  const categories = shuffle(allCategories).slice(0, 6).map((item) => ({ title: item.title, source: item.source, clues: item.clues }));
+  const finals = allGames.map((game) => game.final);
+  return {
+    id: `whole-book-${Date.now()}`,
+    title: 'Whole Book Mashup',
+    subtitle: 'Six random chapter units from across the complete ECC text',
+    chapterRange: 'All 20 Parts ¬∑ Randomized board',
+    categories,
+    final: finals[Math.floor(Math.random() * finals.length)],
+  };
+}
+
+function money(value: number) {
+  const sign = value < 0 ? '‚àí' : '';
+  return `${sign}$${Math.abs(value).toLocaleString()}`;
+}
+
+export default function Home() {
+  const [screen, setScreen] = useState<'lobby' | 'setup' | 'board'>('lobby');
+  const [currentGame, setCurrentGame] = useState<Game>(allGames[0]);
+  const [selectedGameId, setSelectedGameId] = useState(allGames[0].id);
+  const [used, setUsed] = useState<Set<string>>(new Set());
+  const [teams, setTeams] = useState<Team[]>(initialTeams);
+  const [controllingTeam, setControllingTeam] = useState(0);
+  const [buzzerTeam, setBuzzerTeam] = useState<number | null>(null);
+  const [lockedOut, setLockedOut] = useState<Set<number>>(new Set());
+  const [resolutionNote, setResolutionNote] = useState('');
+  const [openClue, setOpenClue] = useState<OpenClue | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [wager, setWager] = useState(500);
+  const [finalOpen, setFinalOpen] = useState(false);
+  const [finalRevealed, setFinalRevealed] = useState(false);
+  const [finalScored, setFinalScored] = useState<Set<number>>(new Set());
+  const [finalWagers, setFinalWagers] = useState([500, 500, 500]);
+
+  const clueCount = useMemo(() => currentGame.categories.reduce((sum, item) => sum + item.clues.length, 0), [currentGame]);
+  const completed = used.size;
+
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenClue(null);
+        setFinalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  const openSetup = (game: Game) => {
+    setCurrentGame(game);
+    setTeams(initialTeams);
+    setScreen('setup');
+  };
+
+  const startGame = () => {
+    setUsed(new Set());
+    setTeams((previous) => previous.map((team, index) => ({ ...team, name: team.name.trim() || `Team ${index + 1}`, score: 0 })));
+    setControllingTeam(0);
+    setBuzzerTeam(null);
+    setLockedOut(new Set());
+    setResolutionNote('');
+    setOpenClue(null);
+    setRevealed(false);
+    setFinalOpen(false);
+    setFinalRevealed(false);
+    setFinalScored(new Set());
+    setFinalWagers([500, 500, 500]);
+    setScreen('board');
+  };
+
+  const openTile = (categoryItem: Category, clue: Clue, categoryIndex: number, clueIndex: number) => {
+    const key = `${categoryIndex}-${clueIndex}`;
+    if (used.has(key)) return;
+    const dailyDouble = currentGame.categories.length > 1 && categoryIndex === 2 && clueIndex === 3;
+    setWager(Math.max(100, Math.min(1000, Math.max(teams[controllingTeam].score, 500))));
+    setOpenClue({ clue, category: categoryItem, key, dailyDouble });
+    setBuzzerTeam(dailyDouble ? controllingTeam : null);
+    setLockedOut(new Set());
+    setResolutionNote('');
+    setRevealed(false);
+  };
+
+  const closeResolved = () => {
+    setOpenClue(null);
+    setBuzzerTeam(null);
+    setLockedOut(new Set());
+    setResolutionNote('');
+    setRevealed(false);
+  };
+
+  const resolveClue = (note: string) => {
+    if (!openClue) return;
+    setUsed((previous) => new Set(previous).add(openClue.key));
+    setResolutionNote(note);
+    setRevealed(true);
+  };
+
+  const scoreClue = (correct: boolean) => {
+    if (!openClue || buzzerTeam === null) return;
+    const answeringTeam = buzzerTeam;
+    const points = openClue.dailyDouble ? Math.max(100, wager) : openClue.clue.value;
+    setTeams((previous) => previous.map((team, index) => index === answeringTeam ? { ...team, score: team.score + (correct ? points : -points) } : team));
+
+    if (correct) {
+      if (!openClue.dailyDouble) setControllingTeam(answeringTeam);
+      resolveClue(openClue.dailyDouble
+        ? `${teams[answeringTeam].name} is correct and keeps board control.`
+        : `${teams[answeringTeam].name} is correct and chooses the next clue.`);
+      return;
+    }
+
+    const nextLockedOut = new Set(lockedOut).add(answeringTeam);
+    setLockedOut(nextLockedOut);
+    if (openClue.dailyDouble) {
+      resolveClue(`${teams[answeringTeam].name} missed the Clinical Double but keeps board control.`);
+    } else if (nextLockedOut.size === teams.length) {
+      resolveClue(`All three teams missed. ${teams[controllingTeam].name} keeps board control.`);
+    } else {
+      setBuzzerTeam(null);
+      setResolutionNote(`${teams[answeringTeam].name} missed and is locked out. Rebound is open to the remaining teams.`);
+    }
+  };
+
+  const scoreFinal = (teamIndex: number, correct: boolean) => {
+    if (finalScored.has(teamIndex)) return;
+    const teamWager = Math.max(0, finalWagers[teamIndex]);
+    setTeams((previous) => previous.map((team, index) => index === teamIndex ? { ...team, score: team.score + (correct ? teamWager : -teamWager) } : team));
+    setFinalScored((previous) => new Set(previous).add(teamIndex));
+  };
+
+  const resetBoard = () => {
+    setUsed(new Set());
+    setTeams((previous) => previous.map((team) => ({ ...team, score: 0 })));
+    setControllingTeam(0);
+    setBuzzerTeam(null);
+    setLockedOut(new Set());
+    setResolutionNote('');
+    setOpenClue(null);
+    setRevealed(false);
+    setFinalOpen(false);
+    setFinalRevealed(false);
+    setFinalScored(new Set());
+  };
+
+  if (screen === 'lobby') {
+    return (
+      <main className="lobby-shell">
+        <div className="lobby-glow glow-one" />
+        <div className="lobby-glow glow-two" />
+        <header className="lobby-nav">
+          <div className="mini-brand"><span>V</span><strong>ECC Challenge</strong></div>
+          <div className="nav-badge">Instructor-ready ¬∑ 4th year DVM</div>
+        </header>
+
+        <section className="hero">
+          <p className="eyebrow">Small Animal Emergency & Critical Care</p>
+          <h1><span>VET</span> JEOPARDY!</h1>
+          <p className="hero-copy">Turn the core ECC textbook into a room-filling clinical challenge. Play a complete chapter-block game or shuffle the whole book.</p>
+          <div className="hero-stats" aria-label="Game statistics">
+            <div><strong>12</strong><span>Full games</span></div>
+            <div><strong>360</strong><span>Clinical clues</span></div>
+            <div><strong>72</strong><span>Chapter units</span></div>
+            <div><strong>2</strong><span>Full-game modes</span></div>
+          </div>
+        </section>
+
+        <section className="play-modes" aria-labelledby="play-heading">
+          <div className="section-heading">
+            <div><p className="section-kicker">Choose your round</p><h2 id="play-heading">Choose a complete game</h2></div>
+            <p>Every response includes its textbook chapter source after reveal.</p>
+          </div>
+
+          <div className="mode-grid">
+            <article className="mode-card featured-card">
+              <span className="mode-number">01</span>
+              <div className="mode-icon">‚ñ¶</div>
+              <p className="mode-label">Chapter-block game</p>
+              <h3>Choose a full ECC unit</h3>
+              <p>Every option includes six related chapter categories, 30 increasing-value clues, one Clinical Double, and a Final Case.</p>
+              <select value={selectedGameId} onChange={(event) => setSelectedGameId(event.target.value)} aria-label="Choose a curated game">
+                {allGames.map((game, index) => <option key={game.id} value={game.id}>{index + 1}. {game.title}</option>)}
+              </select>
+              <button type="button" className="launch-button" onClick={() => openSetup(allGames.find((game) => game.id === selectedGameId) ?? allGames[0])}>Set up teams <span>‚Üí</span></button>
+            </article>
+
+            <article className="mode-card mashup-card">
+              <span className="mode-number">02</span>
+              <div className="mode-icon">‚ú¶</div>
+              <p className="mode-label">Whole book mashup</p>
+              <h3>Let the ICU decide</h3>
+              <p>Draw six random chapter units from all 20 Parts. Every launch creates a fresh board.</p>
+              <div className="mashup-orbit" aria-hidden="true"><span>20</span><small>BOOK<br/>PARTS</small></div>
+              <button type="button" className="gold-button" onClick={() => openSetup(makeMashup())}>Shuffle &amp; set up <span>‚Üª</span></button>
+            </article>
+          </div>
+        </section>
+
+        <section className="teacher-flow" aria-labelledby="flow-heading">
+          <div className="section-heading compact-heading">
+            <div><p className="section-kicker">Teacher-led play</p><h2 id="flow-heading">How a classroom round works</h2></div>
+            <p>The website tracks board control, buzz order, lockouts, rebounds, and scoring while students use physical whistles.</p>
+          </div>
+          <div className="flow-grid">
+            <article className="flow-step"><span className="flow-number">1</span><div><strong>Control chooses</strong><p>The highlighted team selects the next clue. Team 1 starts the game.</p></div></article>
+            <article className="flow-step"><span className="flow-number">2</span><div><strong>Everyone can whistle</strong><p>After the clue is read, the teacher clicks the team that buzzed first.</p></div></article>
+            <article className="flow-step"><span className="flow-number">3</span><div><strong>Correct takes control</strong><p>A miss locks that team out for the clue; remaining teams may rebound.</p></div></article>
+          </div>
+          <p className="rule-callout"><strong>Special rounds:</strong> only the team with board control answers a Clinical Double. In Final Case, all three teams make separate wagers.</p>
+        </section>
+
+        <section className="catalog" aria-labelledby="catalog-heading">
+          <div className="section-heading compact-heading">
+            <div><p className="section-kicker">Curriculum map</p><h2 id="catalog-heading">12 complete chapter-block games</h2></div>
+            <p>Organized by clinical workflow and the textbook‚Äôs chapter structure.</p>
+          </div>
+          <div className="game-catalog">
+            {allGames.map((game, index) => (
+              <button type="button" className="catalog-card" key={game.id} onClick={() => openSetup(game)}>
+                <span className="catalog-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="catalog-copy"><strong>{game.title}</strong><small>{game.subtitle}</small><em>{game.chapterRange}</em></span>
+                <span className="catalog-arrow">‚Üó</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <footer className="lobby-footer">
+          <p>Based on <em>Small Animal Critical Care Medicine</em>, 1st ed. ¬∑ Foundational teaching review‚Äînot a substitute for current clinical protocols.</p>
+          <p>Independent educational game ¬∑ Not affiliated with Jeopardy Productions, Inc.</p>
+        </footer>
+      </main>
+    );
+  }
+
+  if (screen === 'setup') {
+    return (
+      <main className="setup-shell">
+        <section className="setup-card" aria-labelledby="setup-heading">
+          <button type="button" className="setup-back" onClick={() => setScreen('lobby')}>‚Üê Back to games</button>
+          <p className="section-kicker">60-second setup</p>
+          <h1 id="setup-heading">Name your care teams</h1>
+          <p className="setup-intro">Choose a name and avatar for each student group. Team 1 begins with board control.</p>
+          <div className="setup-game"><span>Playing</span><strong>{currentGame.title}</strong><small>{currentGame.chapterRange}</small></div>
+          <div className="team-setup-grid">
+            {teams.map((team, teamIndex) => (
+              <article className="team-setup-card" key={team.color} style={{ '--team-color': team.color } as React.CSSProperties}>
+                <div className="setup-team-heading"><span className="setup-avatar-preview">{team.avatar}</span><div><small>Team {teamIndex + 1}{teamIndex === 0 ? ' ¬∑ starts' : ''}</small><strong>{team.name || `Team ${teamIndex + 1}`}</strong></div></div>
+                <label>Team name<input value={team.name} maxLength={24} onChange={(event) => setTeams((previous) => previous.map((item, index) => index === teamIndex ? { ...item, name: event.target.value } : item))} /></label>
+                <fieldset><legend>Choose an avatar</legend><div className="avatar-options">{avatarChoices.map((avatar) => <button type="button" key={avatar} className={team.avatar === avatar ? 'selected' : ''} onClick={() => setTeams((previous) => previous.map((item, index) => index === teamIndex ? { ...item, avatar } : item))} aria-label={`Use ${avatar} for ${team.name || `Team ${teamIndex + 1}`}`} aria-pressed={team.avatar === avatar}>{avatar}</button>)}</div></fieldset>
+              </article>
+            ))}
+          </div>
+          <div className="setup-rules"><span>‚ë† Control team chooses</span><span>‚ë° All teams whistle</span><span>‚ë¢ Correct team takes control</span></div>
+          <button type="button" className="start-game-button" onClick={startGame}>Start full game <span>‚Üí</span></button>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="game-shell">
+      <header className="topbar">
+        <button type="button" className="brand-mark" onClick={() => setScreen('lobby')} aria-label="Return to game lobby">V</button>
+        <div className="game-title-block">
+          <p className="eyebrow">{currentGame.chapterRange}</p>
+          <h1>{currentGame.title}</h1>
+          <p>{currentGame.subtitle}</p>
+        </div>
+        <div className="toolbar">
+          <span className="progress-chip">{completed}/{clueCount} clues</span>
+          <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Enter fullscreen">‚õ∂</button>
+          <button type="button" onClick={resetBoard} aria-label="Reset scores and board">‚Üª</button>
+          <button type="button" onClick={() => setScreen('lobby')} aria-label="Choose another game">√ó</button>
+        </div>
+      </header>
+
+      <section className="score-strip" aria-label="Team scores and board control">
+        {teams.map((team, index) => (
+          <button type="button" key={`${team.color}-${team.name}`} className={`team-score ${controllingTeam === index ? 'active' : ''}`} onClick={() => setControllingTeam(index)} style={{ '--team-color': team.color } as React.CSSProperties} aria-label={`Give board control to ${team.name}`}>
+            <span className="score-team-name"><em>{team.avatar}</em>{controllingTeam === index ? 'Chooses next ¬∑ ' : ''}{team.name}</span>
+            <strong>{money(team.score)}</strong>
+          </button>
+        ))}
+        <button type="button" className="final-button" onClick={() => { setFinalOpen(true); setFinalRevealed(false); setFinalScored(new Set()); setFinalWagers(teams.map((team) => Math.max(0, Math.min(team.score, 500)))); }}>
+          <span>Final Case</span><strong>‚òÖ</strong>
+        </button>
+      </section>
+
+      <section className={`board ${currentGame.categories.length === 1 ? 'focus-board' : ''}`} style={{ '--columns': currentGame.categories.length } as React.CSSProperties} aria-label={`${currentGame.title} game board`}>
+        {currentGame.categories.map((categoryItem, categoryIndex) => (
+          <div className="category-column" key={`${categoryItem.title}-${categoryIndex}`}>
+            <h2><span>{categoryItem.title}</span><small>{categoryItem.source.replace(/ ¬∑ .*/, '')}</small></h2>
+            {categoryItem.clues.map((clue, clueIndex) => {
+              const key = `${categoryIndex}-${clueIndex}`;
+              const wasUsed = used.has(key);
+              const daily = currentGame.categories.length > 1 && categoryIndex === 2 && clueIndex === 3;
+              return (
+                <button className={`clue-tile ${wasUsed ? 'used' : ''}`} key={key} type="button" onClick={() => openTile(categoryItem, clue, categoryIndex, clueIndex)} disabled={wasUsed} aria-label={`${categoryItem.title} for ${clue.value} dollars${daily ? ', clinical double' : ''}`}>
+                  {wasUsed ? <span className="used-mark">‚úì</span> : <><span>${clue.value}</span>{daily && <small>‚ú¶</small>}</>}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </section>
+
+      <footer className="board-footer">
+        <p><span className="status-dot" /> {teams[controllingTeam].avatar} <strong>{teams[controllingTeam].name}</strong> has board control and chooses next</p>
+        <p>All teams may whistle after the clue opens ¬∑ teacher clicks the first buzzer</p>
+      </footer>
+
+      {openClue && (
+        <div className="modal-backdrop" role="presentation" onClick={() => revealed ? closeResolved() : setOpenClue(null)}>
+          <section className="clue-card" role="dialog" aria-modal="true" aria-labelledby="clue-heading" onClick={(event) => event.stopPropagation()}>
+            <div className="clue-card-top">
+              <p>{openClue.category.title} <span>¬∑</span> {openClue.dailyDouble ? 'Clinical Double' : `$${openClue.clue.value}`}</p>
+              <button type="button" onClick={() => revealed ? closeResolved() : setOpenClue(null)} aria-label="Close clue">√ó</button>
+            </div>
+            {openClue.dailyDouble && !revealed && (
+              <div className="double-wager">
+                <span>‚ú¶ {teams[controllingTeam].avatar} {teams[controllingTeam].name} only</span>
+                <label>Wager <input type="number" min="100" step="100" value={wager} onChange={(event) => setWager(Math.max(100, Number(event.target.value)))} /></label>
+              </div>
+            )}
+            <div className="clue-body">
+              <p className="clue-type">{revealed ? 'Correct response' : 'Clue'}</p>
+              <h2 id="clue-heading">{revealed ? openClue.clue.response : openClue.clue.clue}</h2>
+              {!revealed && !openClue.dailyDouble && (
+                <div className="buzz-panel" aria-label="Select the first team to buzz">
+                  <p>Who whistled first?</p>
+                  <div className="buzz-options">
+                    {teams.map((team, index) => {
+                      const isLocked = lockedOut.has(index);
+                      return <button type="button" key={team.color} className={`buzz-team-button ${buzzerTeam === index ? 'selected' : ''} ${isLocked ? 'locked' : ''}`} disabled={isLocked} onClick={() => setBuzzerTeam(index)} style={{ '--team-color': team.color } as React.CSSProperties}><span>{team.avatar}</span><strong>{team.name}</strong><small>{isLocked ? 'Locked out' : buzzerTeam === index ? 'Buzzed first' : 'Select buzzer'}</small></button>;
+                    })}
+                  </div>
+                </div>
+              )}
+              {!revealed && openClue.dailyDouble && <p className="dd-owner">Only the team with board control answers. Other teams cannot rebound.</p>}
+              {!revealed && resolutionNote && <div className="rebound-note" role="status">{resolutionNote}</div>}
+              {revealed && resolutionNote && <div className="resolution-banner" role="status">{resolutionNote}</div>}
+              {revealed && <div className="source-card"><span>Textbook source</span><strong>{openClue.clue.source}</strong></div>}
+            </div>
+            <div className="clue-actions">
+              {!revealed ? (
+                <>
+                  <button type="button" className="secondary-button" onClick={() => resolveClue(`No team answered. ${teams[controllingTeam].name} keeps board control.`)}>No answer ¬∑ show response</button>
+                  <div className="scoring-team"><span>{openClue.dailyDouble ? 'Answering team' : buzzerTeam === null ? 'Waiting for a whistle' : 'First buzzer'}</span><strong style={{ color: buzzerTeam === null ? '#91a4cd' : teams[buzzerTeam].color }}>{buzzerTeam === null ? 'Select a team above' : `${teams[buzzerTeam].avatar} ${teams[buzzerTeam].name}`}</strong></div>
+                  <button type="button" className="incorrect-button" onClick={() => scoreClue(false)} disabled={buzzerTeam === null}>Missed ‚àí{money(openClue.dailyDouble ? wager : openClue.clue.value)}</button>
+                  <button type="button" className="correct-button" onClick={() => scoreClue(true)} disabled={buzzerTeam === null}>Correct +{money(openClue.dailyDouble ? wager : openClue.clue.value)}</button>
+                </>
+              ) : <button type="button" className="primary-button return-board-button" onClick={closeResolved}>Return to board</button>}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {finalOpen && (
+        <div className="modal-backdrop final-backdrop" role="presentation">
+          <section className="clue-card final-card" role="dialog" aria-modal="true" aria-labelledby="final-heading">
+            <div className="clue-card-top">
+              <p>‚òÖ Final Case ¬∑ {currentGame.title}</p>
+              <button type="button" onClick={() => setFinalOpen(false)} aria-label="Close final case">√ó</button>
+            </div>
+            <div className="clue-body">
+              <p className="clue-type">{finalRevealed ? 'Correct response' : 'Final clinical challenge'}</p>
+              <h2 id="final-heading">{finalRevealed ? currentGame.final.response : currentGame.final.clue}</h2>
+              {finalRevealed ? <div className="source-card"><span>Textbook source</span><strong>{currentGame.final.source}</strong></div> : <div className="final-wagers"><p>Enter each team‚Äôs private wager</p>{teams.map((team, index) => <label key={team.color}><span style={{ color: team.color }}>{team.avatar} {team.name}</span><input type="number" min="0" max={Math.max(0, team.score)} step="100" value={finalWagers[index]} onChange={(event) => setFinalWagers((previous) => previous.map((item, wagerIndex) => wagerIndex === index ? Math.max(0, Math.min(Math.max(0, team.score), Number(event.target.value))) : item))} /></label>)}</div>}
+            </div>
+            <div className="final-actions">
+              {!finalRevealed ? <button type="button" className="primary-button" onClick={() => setFinalRevealed(true)}>Reveal final response</button> : teams.map((team, index) => (
+                <div className={`final-team-row ${finalScored.has(index) ? 'scored' : ''}`} key={team.name}>
+                  <strong style={{ color: team.color }}>{team.avatar} {team.name}</strong>
+                  <span>{money(team.score)} ¬∑ wager {money(finalWagers[index])}</span>
+                  <button type="button" onClick={() => scoreFinal(index, false)} disabled={finalScored.has(index)} aria-label={`Mark ${team.name} missed Final Case`}>‚àí</button>
+                  <button type="button" onClick={() => scoreFinal(index, true)} disabled={finalScored.has(index)} aria-label={`Mark ${team.name} correct in Final Case`}>+</button>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
