@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { firstHalfGames, type Category, type Clue, type Game } from './game-data';
 import { secondHalfGames } from './game-data-2';
+import { RemoteDisplay } from './remote-display';
+import { createRemoteSession, updateRemoteSession, type RemoteGameState } from './remote-session';
 
 const allGames = [...firstHalfGames, ...secondHalfGames];
 const allCategories = allGames.flatMap((game) => game.categories.map((item) => ({ ...item, gameTitle: game.title })));
@@ -62,11 +65,62 @@ export default function Home() {
   const [finalRevealed, setFinalRevealed] = useState(false);
   const [finalScored, setFinalScored] = useState<Set<number>>(new Set());
   const [finalWagers, setFinalWagers] = useState([500, 500, 500]);
+  const [displayCode, setDisplayCode] = useState<string | null>(null);
+  const [joinCode, setJoinCode] = useState('');
+  const [remoteSessionCode, setRemoteSessionCode] = useState('');
+  const [remoteStarting, setRemoteStarting] = useState(false);
+  const [remoteError, setRemoteError] = useState('');
+  const remoteSyncTimer = useRef<number | null>(null);
 
   const clueCount = useMemo(() => currentGame.categories.reduce((sum, item) => sum + item.clues.length, 0), [currentGame]);
   const completed = used.size;
 
+  const remoteState = useMemo<RemoteGameState>(() => ({
+    version: 1,
+    game: {
+      title: currentGame.title,
+      subtitle: currentGame.subtitle,
+      chapterRange: currentGame.chapterRange,
+      categories: currentGame.categories.map((categoryItem) => ({
+        title: categoryItem.title,
+        source: categoryItem.source,
+        values: categoryItem.clues.map((clue) => clue.value),
+      })),
+    },
+    teams,
+    controllingTeam,
+    used: Array.from(used),
+    clueCount,
+    openClue: openClue ? {
+      key: openClue.key,
+      categoryTitle: openClue.category.title,
+      value: openClue.dailyDouble ? wager : openClue.clue.value,
+      dailyDouble: openClue.dailyDouble,
+      clue: openClue.clue.clue,
+      revealed,
+      response: revealed ? openClue.clue.response : undefined,
+      source: revealed ? openClue.clue.source : undefined,
+      resolutionNote,
+      buzzerTeam,
+      lockedOut: Array.from(lockedOut),
+    } : null,
+    final: {
+      open: finalOpen,
+      revealed: finalRevealed,
+      clue: finalOpen ? currentGame.final.clue : undefined,
+      response: finalOpen && finalRevealed ? currentGame.final.response : undefined,
+      source: finalOpen && finalRevealed ? currentGame.final.source : undefined,
+    },
+    updatedAt: new Date().toISOString(),
+  }), [buzzerTeam, clueCount, controllingTeam, currentGame, finalOpen, finalRevealed, lockedOut, openClue, resolutionNote, revealed, teams, used, wager]);
+
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedDisplay = params.get('display')?.trim().toUpperCase();
+    const displayTimer = requestedDisplay && /^[A-HJ-NP-Z2-9]{6}$/.test(requestedDisplay)
+      ? window.setTimeout(() => setDisplayCode(requestedDisplay), 0)
+      : null;
+
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpenClue(null);
@@ -74,8 +128,24 @@ export default function Home() {
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      if (displayTimer !== null) window.clearTimeout(displayTimer);
+      window.removeEventListener('keydown', handleKey);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!remoteSessionCode || screen !== 'board') return;
+    if (remoteSyncTimer.current) window.clearTimeout(remoteSyncTimer.current);
+    remoteSyncTimer.current = window.setTimeout(() => {
+      updateRemoteSession(remoteSessionCode, remoteState).catch((caught: unknown) => {
+        setRemoteError(caught instanceof Error ? caught.message : 'The projector could not be updated.');
+      });
+    }, 120);
+    return () => {
+      if (remoteSyncTimer.current) window.clearTimeout(remoteSyncTimer.current);
+    };
+  }, [remoteSessionCode, remoteState, screen]);
 
   const openSetup = (game: Game) => {
     setCurrentGame(game);
@@ -84,6 +154,8 @@ export default function Home() {
   };
 
   const startGame = () => {
+    setRemoteSessionCode('');
+    setRemoteError('');
     setUsed(new Set());
     setTeams((previous) => previous.map((team, index) => ({ ...team, name: team.name.trim() || `Team ${index + 1}`, score: 0 })));
     setControllingTeam(0);
@@ -97,6 +169,60 @@ export default function Home() {
     setFinalScored(new Set());
     setFinalWagers([500, 500, 500]);
     setScreen('board');
+  };
+
+  const startRemoteGame = async () => {
+    setRemoteStarting(true);
+    setRemoteError('');
+    const normalizedTeams = teams.map((team, index) => ({ ...team, name: team.name.trim() || `Team ${index + 1}`, score: 0 }));
+    const initialRemoteState: RemoteGameState = {
+      ...remoteState,
+      teams: normalizedTeams,
+      controllingTeam: 0,
+      used: [],
+      openClue: null,
+      final: { open: false, revealed: false },
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const code = await createRemoteSession(initialRemoteState);
+      setTeams(normalizedTeams);
+      setUsed(new Set());
+      setControllingTeam(0);
+      setBuzzerTeam(null);
+      setLockedOut(new Set());
+      setResolutionNote('');
+      setOpenClue(null);
+      setRevealed(false);
+      setFinalOpen(false);
+      setFinalRevealed(false);
+      setFinalScored(new Set());
+      setFinalWagers([500, 500, 500]);
+      setRemoteSessionCode(code);
+      window.history.replaceState({}, '', `${window.location.pathname}?host=${code}`);
+      setScreen('board');
+    } catch (caught: unknown) {
+      setRemoteError(caught instanceof Error ? caught.message : 'Could not create the classroom session.');
+    } finally {
+      setRemoteStarting(false);
+    }
+  };
+
+  const returnToLobby = () => {
+    setRemoteSessionCode('');
+    setRemoteError('');
+    window.history.replaceState({}, '', window.location.pathname);
+    setScreen('lobby');
+  };
+
+  const joinProjector = () => {
+    const code = joinCode.trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) {
+      setRemoteError('Enter the six-character classroom code shown on the teacher’s phone.');
+      return;
+    }
+    window.location.assign(`${window.location.pathname}?display=${code}`);
   };
 
   const openTile = (categoryItem: Category, clue: Clue, categoryIndex: number, clueIndex: number) => {
@@ -173,6 +299,8 @@ export default function Home() {
     setFinalScored(new Set());
   };
 
+  if (displayCode) return <RemoteDisplay code={displayCode} />;
+
   if (screen === 'lobby') {
     return (
       <main className="lobby-shell">
@@ -226,6 +354,19 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="remote-join" aria-labelledby="remote-join-heading">
+          <div className="remote-join-copy">
+            <span className="phone-orbit" aria-hidden="true">📱</span>
+            <div><p className="section-kicker">Phone + projector</p><h2 id="remote-join-heading">Join a teacher’s live game</h2><p>Enter the code shown on the teacher’s phone. This screen becomes the student-safe projector board.</p></div>
+          </div>
+          <div className="remote-code-entry">
+            <label htmlFor="class-code">Class code</label>
+            <input id="class-code" value={joinCode} maxLength={6} placeholder="ABC234" onChange={(event) => { setJoinCode(event.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '')); setRemoteError(''); }} onKeyDown={(event) => event.key === 'Enter' && joinProjector()} />
+            <button type="button" onClick={joinProjector}>Open projector display <span>→</span></button>
+          </div>
+          {remoteError && <p className="remote-error" role="alert">{remoteError}</p>}
+        </section>
+
         <section className="teacher-flow" aria-labelledby="flow-heading">
           <div className="section-heading compact-heading">
             <div><p className="section-kicker">Teacher-led play</p><h2 id="flow-heading">How a classroom round works</h2></div>
@@ -267,7 +408,7 @@ export default function Home() {
     return (
       <main className="setup-shell">
         <section className="setup-card" aria-labelledby="setup-heading">
-          <button type="button" className="setup-back" onClick={() => setScreen('lobby')}>← Back to games</button>
+          <button type="button" className="setup-back" onClick={returnToLobby}>← Back to games</button>
           <p className="section-kicker">60-second setup</p>
           <h1 id="setup-heading">Name your care teams</h1>
           <p className="setup-intro">Choose a name and avatar for each student group. Team 1 begins with board control.</p>
@@ -282,16 +423,33 @@ export default function Home() {
             ))}
           </div>
           <div className="setup-rules"><span>① Control team chooses</span><span>② All teams whistle</span><span>③ Correct team takes control</span></div>
-          <button type="button" className="start-game-button" onClick={startGame}>Start full game <span>→</span></button>
+          {remoteError && <p className="remote-error setup-error" role="alert">{remoteError}</p>}
+          <div className="setup-launch-grid">
+            <button type="button" className="start-game-button local-start-button" onClick={startGame}><span><small>One screen</small>Start on this device</span><b>→</b></button>
+            <button type="button" className="start-game-button remote-start-button" onClick={startRemoteGame} disabled={remoteStarting}><span><small>Recommended</small>{remoteStarting ? 'Creating classroom…' : 'Control from this phone'}</span><b>📱</b></button>
+          </div>
         </section>
       </main>
     );
   }
 
   return (
-    <main className="game-shell">
+    <main className={`game-shell ${remoteSessionCode ? 'remote-host-shell' : ''}`}>
+      {remoteSessionCode && (
+        <section className="remote-host-bar" aria-label="Phone controller connection">
+          <div className="remote-host-status"><span className="status-dot" /><div><small>Phone controller · live</small><strong>Projector code {remoteSessionCode}</strong></div></div>
+          <details>
+            <summary>Connect projector</summary>
+            <div className="projector-connect-card">
+              <QRCodeSVG value={`${window.location.origin}${window.location.pathname}?display=${remoteSessionCode}`} size={126} bgColor="#ffffff" fgColor="#03143f" level="M" />
+              <div><span>On the projector</span><strong>{remoteSessionCode}</strong><p>Open this site and enter the code, or scan this QR code with the projector device.</p><a href={`${window.location.pathname}?display=${remoteSessionCode}`} target="_blank" rel="noreferrer">Preview projector view ↗</a></div>
+            </div>
+          </details>
+          {remoteError && <p className="remote-host-error" role="alert">{remoteError}</p>}
+        </section>
+      )}
       <header className="topbar">
-        <button type="button" className="brand-mark" onClick={() => setScreen('lobby')} aria-label="Return to game lobby">V</button>
+        <button type="button" className="brand-mark" onClick={returnToLobby} aria-label="Return to game lobby">V</button>
         <div className="game-title-block">
           <p className="eyebrow">{currentGame.chapterRange}</p>
           <h1>{currentGame.title}</h1>
@@ -301,7 +459,7 @@ export default function Home() {
           <span className="progress-chip">{completed}/{clueCount} clues</span>
           <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Enter fullscreen">⛶</button>
           <button type="button" onClick={resetBoard} aria-label="Reset scores and board">↻</button>
-          <button type="button" onClick={() => setScreen('lobby')} aria-label="Choose another game">×</button>
+          <button type="button" onClick={returnToLobby} aria-label="Choose another game">×</button>
         </div>
       </header>
 
@@ -356,6 +514,7 @@ export default function Home() {
             <div className="clue-body">
               <p className="clue-type">{revealed ? 'Correct response' : 'Clue'}</p>
               <h2 id="clue-heading">{revealed ? openClue.clue.response : openClue.clue.clue}</h2>
+              {remoteSessionCode && !revealed && <div className="instructor-key"><span>Private teacher key · not sent to projector</span><strong>{openClue.clue.response}</strong><small>{openClue.clue.source}</small></div>}
               {!revealed && !openClue.dailyDouble && (
                 <div className="buzz-panel" aria-label="Select the first team to buzz">
                   <p>Who whistled first?</p>
@@ -396,6 +555,7 @@ export default function Home() {
             <div className="clue-body">
               <p className="clue-type">{finalRevealed ? 'Correct response' : 'Final clinical challenge'}</p>
               <h2 id="final-heading">{finalRevealed ? currentGame.final.response : currentGame.final.clue}</h2>
+              {remoteSessionCode && !finalRevealed && <div className="instructor-key final-instructor-key"><span>Private teacher key · not sent to projector</span><strong>{currentGame.final.response}</strong><small>{currentGame.final.source}</small></div>}
               {finalRevealed ? <div className="source-card"><span>Textbook source</span><strong>{currentGame.final.source}</strong></div> : <div className="final-wagers"><p>Enter each team’s private wager</p>{teams.map((team, index) => <label key={team.color}><span style={{ color: team.color }}>{team.avatar} {team.name}</span><input type="number" min="0" max={Math.max(0, team.score)} step="100" value={finalWagers[index]} onChange={(event) => setFinalWagers((previous) => previous.map((item, wagerIndex) => wagerIndex === index ? Math.max(0, Math.min(Math.max(0, team.score), Number(event.target.value))) : item))} /></label>)}</div>}
             </div>
             <div className="final-actions">

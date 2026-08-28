@@ -97,6 +97,18 @@ button { color: inherit; }
 .rule-callout { margin: 10px 0 0; border-left: 3px solid var(--gold); border-radius: 5px; background: rgba(255, 204, 69, .07); padding: 13px 16px; color: #95a8cf; font-size: 11px; line-height: 1.5; }
 .rule-callout strong { color: var(--gold); }
 
+.remote-join { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr minmax(330px, 430px); align-items: center; gap: 34px; max-width: 1172px; margin: 0 auto 72px; border: 1px solid rgba(79, 206, 145, .28); border-radius: 14px; background: radial-gradient(circle at 5% 50%, rgba(54, 205, 139, .13), transparent 28%), rgba(4, 21, 49, .85); padding: 28px 30px; box-shadow: 0 20px 55px rgba(0,0,0,.24); }
+.remote-join-copy { display: flex; align-items: center; gap: 18px; }
+.phone-orbit { display: grid; place-items: center; flex: 0 0 64px; width: 64px; height: 64px; border: 1px solid rgba(80, 219, 155, .45); border-radius: 50%; background: rgba(38, 170, 111, .12); font-size: 30px; box-shadow: 0 0 28px rgba(54, 205, 139, .11); }
+.remote-join h2 { margin: 0 0 8px; font: 700 28px Georgia, serif; }
+.remote-join-copy > div > p:last-child { margin: 0; color: #8297c1; font-size: 11px; line-height: 1.5; }
+.remote-code-entry { display: grid; grid-template-columns: 112px 1fr; gap: 7px; }
+.remote-code-entry label { grid-column: 1 / -1; color: #6f89b9; font-size: 8px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.remote-code-entry input { min-width: 0; border: 1px solid #416497; border-radius: 7px; background: #06152f; color: var(--gold); padding: 11px 12px; font-size: 16px; font-weight: 900; letter-spacing: .14em; text-align: center; text-transform: uppercase; outline: none; }
+.remote-code-entry input:focus { border-color: #4fce91; box-shadow: 0 0 0 3px rgba(79, 206, 145, .12); }
+.remote-code-entry button { display: flex; align-items: center; justify-content: space-between; border: 1px solid #43b77e; border-radius: 7px; background: #14603e; cursor: pointer; padding: 11px 13px; font-size: 10px; font-weight: 900; }
+.remote-error { grid-column: 1 / -1; margin: 0; border: 1px solid rgba(255, 102, 113, .34); border-radius: 6px; background: rgba(156, 45, 60, .15); padding: 9px 11px; color: #ffb4bc; font-size: 10px; }
+
 .catalog { padding-bottom: 70px; }
 .compact-heading { padding-top: 16px; border-top: 1px solid rgba(255,255,255,.07); }
 .game-catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
@@ -136,10 +148,34 @@ button { color: inherit; }
 .avatar-options button { display: grid; place-items: center; min-height: 36px; border: 1px solid #294576; border-radius: 6px; background: #081c42; cursor: pointer; font-size: 18px; }
 .avatar-options button.selected { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 20%, #081c42); box-shadow: inset 0 0 0 1px var(--team-color); }
 .setup-rules { display: flex; justify-content: center; gap: 24px; margin: 22px 0 14px; color: #8ca1cd; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-.start-game-button { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid var(--gold); border-radius: 8px; background: var(--gold); color: #1d170a; cursor: pointer; padding: 14px 17px; font-weight: 900; }
+.setup-launch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.start-game-button { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid var(--gold); border-radius: 8px; background: var(--gold); color: #1d170a; cursor: pointer; padding: 13px 16px; font-weight: 900; text-align: left; }
+.start-game-button span { display: grid; gap: 2px; }
+.start-game-button small { font-size: 7px; font-weight: 900; letter-spacing: .1em; opacity: .68; text-transform: uppercase; }
+.start-game-button b { font-size: 18px; }
+.local-start-button { border-color: #5577bd; background: #102b62; color: #dbe7ff; }
+.remote-start-button { border-color: #52d497; background: #1a8b5b; color: #f2fff8; }
+.remote-start-button:disabled { cursor: wait; filter: grayscale(.5); opacity: .6; }
+.setup-error { margin: 0 0 9px; }
 .start-game-button:hover { filter: brightness(1.08); }
 
 .game-shell { min-height: 100vh; background: radial-gradient(circle at 50% -12%, rgba(33, 104, 255, .43), transparent 34%), linear-gradient(150deg, #081a43 0%, #030919 100%); padding: 18px clamp(12px, 2.4vw, 38px) 14px; }
+.remote-host-shell { padding-top: 9px; }
+.remote-host-bar { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; max-width: 1540px; margin: 0 auto 10px; border: 1px solid rgba(75, 218, 151, .3); border-radius: 9px; background: rgba(9, 57, 44, .8); padding: 8px 11px; z-index: 5; }
+.remote-host-status { display: flex; align-items: center; gap: 9px; }
+.remote-host-status div { display: grid; gap: 1px; }
+.remote-host-status small { color: #7edab0; font-size: 7px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.remote-host-status strong { color: #e9fff4; font: 700 14px Georgia, serif; letter-spacing: .03em; }
+.remote-host-bar details { position: relative; }
+.remote-host-bar summary { border: 1px solid #4ea77b; border-radius: 6px; background: rgba(0,0,0,.15); cursor: pointer; list-style: none; padding: 8px 10px; color: #c9f5df; font-size: 9px; font-weight: 900; }
+.projector-connect-card { position: absolute; right: 0; top: calc(100% + 8px); display: grid; grid-template-columns: 126px 210px; gap: 14px; width: 372px; border: 1px solid #4b9f76; border-radius: 9px; background: #061c1b; padding: 14px; box-shadow: 0 22px 50px #000; }
+.projector-connect-card svg { border-radius: 5px; }
+.projector-connect-card > div { display: flex; flex-direction: column; }
+.projector-connect-card span { color: #73b798; font-size: 7px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.projector-connect-card strong { color: var(--gold); font: 800 25px Georgia, serif; letter-spacing: .1em; }
+.projector-connect-card p { margin: 7px 0; color: #88ad9c; font-size: 9px; line-height: 1.4; }
+.projector-connect-card a { margin-top: auto; color: #94e4bb; font-size: 9px; font-weight: 800; }
+.remote-host-error { grid-column: 1 / -1; margin: 0; color: #ffb9c0; font-size: 9px; }
 .topbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 15px; max-width: 1540px; margin: 0 auto 14px; }
 .brand-mark { display: grid; place-items: center; width: 47px; height: 47px; border: 2px solid var(--gold); border-radius: 50%; background: transparent; color: var(--gold); cursor: pointer; font: 900 25px Georgia, serif; box-shadow: 0 0 26px rgba(255, 204, 69, .15); }
 .game-title-block .eyebrow { margin: 0 0 3px; font-size: 8px; letter-spacing: .18em; }
@@ -186,6 +222,10 @@ button { color: inherit; }
 .clue-body { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: clamp(28px, 6vw, 76px); text-align: center; }
 .clue-type { margin: 0 0 18px; color: #8fb4ff; font-size: 9px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
 .clue-body h2 { max-width: 790px; margin: 0; font: 700 clamp(25px, 4.2vw, 45px)/1.19 Georgia, serif; text-shadow: 0 3px 0 #000; }
+.instructor-key { display: grid; gap: 5px; width: min(720px, 100%); margin-top: 22px; border: 2px solid #4fd495; border-radius: 9px; background: rgba(4, 35, 31, .88); padding: 13px 15px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,.24); }
+.instructor-key span { color: #70cea3; font-size: 7px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+.instructor-key strong { color: #effff7; font: 700 18px Georgia, serif; }
+.instructor-key small { color: #79a995; font-size: 8px; }
 .buzz-panel { width: min(720px, 100%); margin-top: 32px; }
 .buzz-panel > p { margin: 0 0 9px; color: #8fb4ff; font-size: 8px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
 .buzz-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -234,11 +274,34 @@ button { color: inherit; }
 .final-team-row button:last-child { border-color: #3e9b6f; background: #14573b; }
 .final-team-row.scored { opacity: .45; }
 
+.remote-waiting { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0, #164797, #061531 48%, #020816); }
+.remote-waiting-card { width: min(520px, 100%); border: 1px solid var(--line); border-radius: 14px; background: rgba(4, 15, 39, .88); padding: 48px; text-align: center; box-shadow: 0 30px 90px #000; }
+.remote-pulse { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 25px; border: 2px solid var(--gold); border-radius: 50%; color: var(--gold); font: 900 34px Georgia, serif; animation: remote-pulse 1.6s ease-in-out infinite; }
+.remote-waiting h1 { margin: 0 0 14px; font: 800 38px Georgia, serif; }
+.remote-waiting-card > strong { color: var(--gold); font: 800 28px Georgia, serif; letter-spacing: .16em; }
+.remote-waiting-card > p:not(.section-kicker) { color: #94a7ce; font-size: 12px; }
+.remote-waiting-card button { border: 1px solid #547bd0; border-radius: 7px; background: #1648a6; cursor: pointer; padding: 10px 14px; font-weight: 800; }
+@keyframes remote-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 28px rgba(255, 204, 69, .24); } }
+.remote-display-shell { cursor: none; }
+.display-session-chip { display: grid; justify-items: end; gap: 2px; }
+.display-session-chip span { color: #64dca1; font-size: 8px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.display-session-chip strong { color: var(--gold); font: 800 17px Georgia, serif; letter-spacing: .12em; }
+.display-score-strip .team-score { cursor: default; }
+.display-tile { display: grid; place-items: center; }
+.remote-clue-backdrop { pointer-events: none; }
+.live-badge { border: 1px solid #4fd496; border-radius: 999px; background: rgba(35, 160, 104, .18); padding: 5px 8px; color: #8ff0bd; font-size: 7px; font-weight: 900; letter-spacing: .14em; }
+.display-buzzer { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 8px; margin-top: 25px; border: 1px solid var(--team-color); border-radius: 8px; background: rgba(0,0,0,.2); padding: 10px 14px; text-align: left; }
+.display-buzzer > span { grid-row: 1 / 3; font-size: 26px; }
+.display-buzzer strong { color: var(--team-color); font: 700 15px Georgia, serif; }
+.display-buzzer small { color: #87a0d2; font-size: 7px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.projector-status { border-top: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.18); padding: 16px; color: #7993c7; font-size: 9px; font-weight: 900; letter-spacing: .1em; text-align: center; text-transform: uppercase; }
+
 @media (max-width: 920px) {
   .mode-grid { grid-template-columns: 1fr; }
   .mode-card { min-height: 390px; }
   .game-catalog { grid-template-columns: repeat(2, 1fr); }
   .flow-grid, .team-setup-grid { grid-template-columns: 1fr; }
+  .remote-join { grid-template-columns: 1fr; margin-inline: 24px; }
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
   .hero-stats div:nth-child(2) { border-right: 0; }
   .hero-stats div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
@@ -279,6 +342,19 @@ button { color: inherit; }
   .setup-game { display: grid; }
   .setup-game small { margin: 0; }
   .setup-rules { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .setup-launch-grid { grid-template-columns: 1fr; }
+  .remote-join { margin-inline: 14px; padding: 21px 16px; }
+  .remote-join-copy { align-items: flex-start; }
+  .phone-orbit { flex-basis: 48px; width: 48px; height: 48px; font-size: 22px; }
+  .remote-code-entry { grid-template-columns: 100px 1fr; }
+  .remote-host-bar { grid-template-columns: 1fr; }
+  .remote-host-bar details { justify-self: stretch; }
+  .remote-host-bar summary { text-align: center; }
+  .projector-connect-card { position: static; grid-template-columns: 104px 1fr; width: 100%; margin-top: 8px; }
+  .projector-connect-card svg { width: 104px; height: 104px; }
+  .remote-host-shell .topbar { grid-template-columns: auto 1fr; }
+  .remote-host-shell .toolbar { grid-column: 1 / -1; justify-content: flex-end; }
+  .instructor-key strong { font-size: 15px; }
   .buzz-options { grid-template-columns: 1fr; }
   .final-team-row { grid-template-columns: 1fr 34px 34px; }
   .final-team-row > span { grid-column: 1 / -1; grid-row: 2; text-align: left; }
