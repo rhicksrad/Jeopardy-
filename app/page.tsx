@@ -466,7 +466,7 @@ export default function Home() {
       <section className="score-strip" aria-label="Team scores and board control">
         {teams.map((team, index) => (
           <button type="button" key={`${team.color}-${team.name}`} className={`team-score ${controllingTeam === index ? 'active' : ''}`} onClick={() => setControllingTeam(index)} style={{ '--team-color': team.color } as React.CSSProperties} aria-label={`Give board control to ${team.name}`}>
-            <span className="score-team-name"><em>{team.avatar}</em>{controllingTeam === index ? 'Chooses next · ' : ''}{team.name}</span>
+            <span className="score-team-name"><em>{team.avatar}</em>{controllingTeam === index ? (remoteSessionCode ? 'Control · ' : 'Chooses next · ') : ''}{team.name}</span>
             <strong>{money(team.score)}</strong>
           </button>
         ))}
@@ -500,7 +500,7 @@ export default function Home() {
 
       {openClue && (
         <div className="modal-backdrop" role="presentation" onClick={() => revealed ? closeResolved() : setOpenClue(null)}>
-          <section className="clue-card" role="dialog" aria-modal="true" aria-labelledby="clue-heading" onClick={(event) => event.stopPropagation()}>
+          <section className={`clue-card ${remoteSessionCode ? 'phone-clue-card' : ''}`} role="dialog" aria-modal="true" aria-labelledby="clue-heading" onClick={(event) => event.stopPropagation()}>
             <div className="clue-card-top">
               <p>{openClue.category.title} <span>·</span> {openClue.dailyDouble ? 'Clinical Double' : `$${openClue.clue.value}`}</p>
               <button type="button" onClick={() => revealed ? closeResolved() : setOpenClue(null)} aria-label="Close clue">×</button>
@@ -547,7 +547,7 @@ export default function Home() {
 
       {finalOpen && (
         <div className="modal-backdrop final-backdrop" role="presentation">
-          <section className="clue-card final-card" role="dialog" aria-modal="true" aria-labelledby="final-heading">
+          <section className={`clue-card final-card ${remoteSessionCode ? 'phone-clue-card' : ''}`} role="dialog" aria-modal="true" aria-labelledby="final-heading">
             <div className="clue-card-top">
               <p>★ Final Case · {currentGame.title}</p>
               <button type="button" onClick={() => setFinalOpen(false)} aria-label="Close final case">×</button>

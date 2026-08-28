@@ -358,6 +358,82 @@ button { color: inherit; }
   .buzz-options { grid-template-columns: 1fr; }
   .final-team-row { grid-template-columns: 1fr 34px 34px; }
   .final-team-row > span { grid-column: 1 / -1; grid-row: 2; text-align: left; }
+
+  /* The remote host is a purpose-built phone control surface, not a squeezed projector board. */
+  .remote-host-shell { padding: max(6px, env(safe-area-inset-top)) 5px max(8px, env(safe-area-inset-bottom)); }
+  .remote-host-shell .remote-host-bar { position: sticky; top: max(4px, env(safe-area-inset-top)); z-index: 8; gap: 7px; margin-bottom: 7px; padding: 7px 9px; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+  .remote-host-shell .remote-host-status strong { font-size: 13px; }
+  .remote-host-shell .remote-host-bar summary { min-height: 44px; display: grid; place-items: center; padding: 7px 9px; }
+  .remote-host-shell .projector-connect-card { grid-template-columns: 82px 1fr; gap: 10px; padding: 10px; }
+  .remote-host-shell .projector-connect-card svg { width: 82px; height: 82px; }
+  .remote-host-shell .projector-connect-card strong { font-size: 21px; }
+  .remote-host-shell .projector-connect-card p { margin: 4px 0; }
+
+  .remote-host-shell .topbar { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 7px; }
+  .remote-host-shell .brand-mark { width: 34px; height: 34px; font-size: 19px; }
+  .remote-host-shell .game-title-block { min-width: 0; }
+  .remote-host-shell .game-title-block .eyebrow { display: none; }
+  .remote-host-shell .game-title-block h1 { overflow: hidden; font-size: 17px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+  .remote-host-shell .toolbar { grid-column: auto; justify-content: flex-end; gap: 4px; }
+  .remote-host-shell .toolbar button { width: 34px; height: 44px; }
+
+  .remote-host-shell .score-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 7px; }
+  .remote-host-shell .team-score { min-width: 0; min-height: 56px; touch-action: manipulation; }
+  .remote-host-shell .score-team-name { justify-content: center; max-width: 100%; }
+  .remote-host-shell .score-team-name em { font-size: 18px; }
+  .remote-host-shell .team-score span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+  .remote-host-shell .team-score strong { font-size: 17px; }
+  .remote-host-shell .final-button { min-height: 44px; }
+
+  .remote-host-shell .board { grid-template-columns: 1fr; gap: 5px; overflow: visible; padding: 4px; }
+  .remote-host-shell .category-column { min-width: 0; grid-template-columns: minmax(74px, 1.25fr) repeat(5, minmax(0, .75fr)); grid-template-rows: 58px; gap: 3px; }
+  .remote-host-shell .category-column h2 { min-width: 0; height: 58px; gap: 3px; padding: 4px; font-size: clamp(6px, 2.1vw, 9px); overflow-wrap: anywhere; }
+  .remote-host-shell .category-column h2 small { overflow: hidden; max-width: 100%; font-size: 5px; text-overflow: ellipsis; white-space: nowrap; }
+  .remote-host-shell .clue-tile { min-width: 0; min-height: 58px; border-radius: 3px; font-size: clamp(14px, 4.5vw, 20px); touch-action: manipulation; text-shadow: 0 2px 0 #7a4a00, 0 3px 5px rgba(0,0,0,.45); }
+  .remote-host-shell .clue-tile small { top: 3px; right: 3px; font-size: 7px; }
+  .remote-host-shell .used-mark { font-size: 14px; }
+  .remote-host-shell .board-footer { display: none; }
+
+  .remote-host-shell .modal-backdrop { align-items: stretch; overflow: hidden; padding: 0; }
+  .remote-host-shell .phone-clue-card { width: 100%; height: 100dvh; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; border: 0; border-radius: 0; }
+  .remote-host-shell .phone-clue-card .clue-card-top { min-height: 52px; padding: max(10px, env(safe-area-inset-top)) 12px 9px; }
+  .remote-host-shell .phone-clue-card .clue-card-top p { max-width: calc(100% - 42px); overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+  .remote-host-shell .phone-clue-card .clue-card-top button { width: 44px; height: 44px; margin: -7px -8px -7px 0; }
+  .remote-host-shell .phone-clue-card .clue-body { display: block; overflow-y: auto; padding: 18px 13px 24px; text-align: left; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .remote-host-shell .phone-clue-card .clue-type { margin-bottom: 9px; }
+  .remote-host-shell .phone-clue-card .clue-body h2 { max-width: none; font-size: clamp(20px, 6.2vw, 27px); line-height: 1.18; text-align: left; }
+  .remote-host-shell .instructor-key { width: 100%; margin-top: 15px; border-width: 1px; padding: 11px 12px; }
+  .remote-host-shell .instructor-key strong { font-size: 16px; line-height: 1.3; }
+  .remote-host-shell .instructor-key small { line-height: 1.35; }
+  .remote-host-shell .buzz-panel { width: 100%; margin-top: 17px; }
+  .remote-host-shell .buzz-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .remote-host-shell .buzz-team-button { min-width: 0; min-height: 72px; grid-template-columns: 1fr; grid-template-rows: auto auto auto; justify-items: center; gap: 2px; padding: 6px 3px; text-align: center; touch-action: manipulation; }
+  .remote-host-shell .buzz-team-button > span { grid-row: auto; font-size: 22px; }
+  .remote-host-shell .buzz-team-button strong { max-width: 100%; font-size: 11px; }
+  .remote-host-shell .buzz-team-button small { overflow: hidden; max-width: 100%; font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
+  .remote-host-shell .rebound-note, .remote-host-shell .resolution-banner { margin-top: 13px; }
+  .remote-host-shell .source-card { margin-top: 18px; text-align: left; }
+  .remote-host-shell .double-wager { gap: 8px; padding: 8px 11px; }
+  .remote-host-shell .double-wager > span { font-size: 11px; }
+  .remote-host-shell .double-wager input { width: 92px; min-height: 44px; }
+
+  .remote-host-shell .phone-clue-card .clue-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; min-height: 0; padding: 9px 9px max(9px, env(safe-area-inset-bottom)); }
+  .remote-host-shell .phone-clue-card .clue-actions .scoring-team { grid-column: 1 / -1; order: -2; width: 100%; }
+  .remote-host-shell .phone-clue-card .clue-actions .secondary-button { grid-column: 1 / -1; order: -1; }
+  .remote-host-shell .phone-clue-card .clue-actions button { width: 100%; min-height: 48px; padding: 9px 7px; font-size: 9px; touch-action: manipulation; }
+  .remote-host-shell .phone-clue-card .return-board-button { grid-column: 1 / -1; margin: 0; }
+
+  .remote-host-shell .final-wagers { margin-top: 17px; }
+  .remote-host-shell .final-wagers label { grid-template-columns: minmax(0, 1fr) 96px; gap: 7px; }
+  .remote-host-shell .final-wagers input { min-height: 44px; }
+  .remote-host-shell .final-actions { max-height: 42vh; overflow-y: auto; padding: 9px 9px max(9px, env(safe-area-inset-bottom)); }
+  .remote-host-shell .final-actions > button { width: 100%; min-height: 48px; }
+  .remote-host-shell .final-team-row { min-height: 58px; }
+  .remote-host-shell .final-team-row button { width: 44px; height: 44px; }
+}
+
+@media (pointer: coarse) {
+  .remote-host-shell button, .remote-host-shell summary, .remote-host-shell input { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
