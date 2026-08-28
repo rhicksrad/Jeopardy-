@@ -125,6 +125,7 @@ button { color: inherit; }
 
 .setup-shell { min-height: 100vh; display: grid; place-items: center; padding: 28px; background: radial-gradient(circle at 50% 0, #17428d, #071632 42%, #020817 100%); }
 .setup-card { width: min(1120px, 100%); border: 1px solid rgba(120, 157, 238, .28); border-radius: 16px; background: rgba(3, 13, 34, .88); padding: clamp(24px, 4vw, 48px); box-shadow: 0 30px 90px rgba(0,0,0,.48); }
+.setup-choice-card { width: min(820px, 100%); }
 .setup-back { margin: 0 0 34px; border: 0; background: transparent; color: #8ba5db; cursor: pointer; padding: 0; font-size: 11px; }
 .setup-card > h1 { margin: 0; font: 800 clamp(34px, 5vw, 55px)/1 Georgia, serif; letter-spacing: -.035em; }
 .setup-intro { margin: 12px 0 22px; color: #91a4c9; font: 400 16px/1.5 Georgia, serif; }
@@ -132,6 +133,23 @@ button { color: inherit; }
 .setup-game span, .setup-game small { color: #7891c1; font-size: 8px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; }
 .setup-game strong { color: var(--gold); font: 700 17px Georgia, serif; }
 .setup-game small { margin-left: auto; }
+.setup-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.setup-mode-button { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 13px; min-height: 126px; border: 1px solid #3d5689; border-radius: 11px; background: rgba(10, 31, 70, .72); cursor: pointer; padding: 18px; text-align: left; }
+.setup-mode-button.recommended { border-color: #3eb579; background: linear-gradient(145deg, rgba(17, 100, 66, .65), rgba(6, 38, 38, .82)); }
+.setup-mode-button:disabled { cursor: wait; opacity: .6; }
+.setup-mode-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: rgba(255,255,255,.08); font-size: 25px; }
+.setup-mode-button > span:nth-child(2) { display: grid; gap: 4px; }
+.setup-mode-button small { color: #7190c8; font-size: 7px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.setup-mode-button.recommended small { color: #79d9aa; }
+.setup-mode-button strong { color: #edf3ff; font: 700 19px Georgia, serif; }
+.setup-mode-button em { color: #8396bd; font-size: 9px; font-style: normal; line-height: 1.45; }
+.setup-mode-button > b { color: var(--gold); font-size: 18px; }
+.setup-projector-stage { display: grid; grid-template-columns: 1fr 132px; align-items: center; gap: 22px; margin: 0 0 28px; border: 1px solid rgba(74, 214, 148, .38); border-radius: 12px; background: linear-gradient(145deg, rgba(10, 83, 57, .62), rgba(4, 39, 42, .76)); padding: 20px; }
+.setup-projector-stage svg { border-radius: 7px; }
+.setup-stage-copy h2 { margin: 0 0 7px; color: #e9fff5; font: 700 23px Georgia, serif; }
+.setup-stage-copy h2 strong { color: var(--gold); letter-spacing: .12em; }
+.setup-stage-copy > p:not(.section-kicker) { max-width: 650px; margin: 0; color: #9bc7b3; font-size: 10px; line-height: 1.5; }
+.setup-stage-copy a { display: inline-block; margin-top: 10px; color: #a5edc9; font-size: 9px; font-weight: 900; }
 .team-setup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
 .team-setup-card { border: 1px solid rgba(255,255,255,.11); border-top: 3px solid var(--team-color); border-radius: 10px; background: rgba(9, 30, 70, .66); padding: 18px; }
 .setup-team-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 18px; }
@@ -294,6 +312,20 @@ button { color: inherit; }
 .remote-waiting-card > p:not(.section-kicker) { color: #94a7ce; font-size: 12px; }
 .remote-waiting-card button { border: 1px solid #547bd0; border-radius: 7px; background: #1648a6; cursor: pointer; padding: 10px 14px; font-weight: 800; }
 @keyframes remote-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 28px rgba(255, 204, 69, .24); } }
+.projector-setup-shell { min-height: 100vh; display: grid; grid-template-rows: auto auto 1fr auto; background: radial-gradient(circle at 50% -5%, #194ca4, #071735 42%, #020817 100%); padding: 24px clamp(28px, 5vw, 72px); }
+.projector-setup-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.projector-setup-hero { padding: clamp(34px, 6vh, 64px) 0 28px; text-align: center; }
+.projector-setup-hero h1 { margin: 0; font: 800 clamp(42px, 6vw, 76px)/.98 Georgia, serif; letter-spacing: -.04em; }
+.projector-setup-hero > p:last-of-type { margin: 15px auto 0; color: #9aadd1; font: 400 clamp(15px, 1.7vw, 21px)/1.45 Georgia, serif; }
+.projector-game-chip { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 24px; border: 1px solid rgba(255,204,69,.28); border-radius: 999px; background: rgba(255,204,69,.07); padding: 9px 15px; }
+.projector-game-chip span, .projector-game-chip small { color: #8d9fc4; font-size: 8px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.projector-game-chip strong { color: var(--gold); font: 700 15px Georgia, serif; }
+.projector-team-grid { display: grid; grid-template-columns: repeat(3, 1fr); align-self: start; gap: 14px; width: min(1180px, 100%); margin: 0 auto; }
+.projector-team-card { display: grid; justify-items: center; min-width: 0; border: 1px solid color-mix(in srgb, var(--team-color) 58%, transparent); border-top: 5px solid var(--team-color); border-radius: 13px; background: rgba(6, 22, 53, .82); padding: clamp(22px, 4vw, 42px) 18px; box-shadow: 0 20px 50px rgba(0,0,0,.26); text-align: center; }
+.projector-team-card > span { font-size: clamp(48px, 6vw, 78px); }
+.projector-team-card small { margin: 17px 0 7px; color: #8297c2; font-size: 9px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+.projector-team-card strong { overflow: hidden; max-width: 100%; color: var(--team-color); font: 700 clamp(24px, 3vw, 40px)/1.05 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.projector-setup-footer { padding-top: 25px; color: #7d93bd; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-align: center; text-transform: uppercase; }
 .remote-display-shell { cursor: none; }
 .display-session-chip { display: grid; justify-items: end; gap: 2px; }
 .display-session-chip span { color: #64dca1; font-size: 8px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
@@ -318,6 +350,7 @@ button { color: inherit; }
   .mode-card { min-height: 390px; }
   .game-catalog { grid-template-columns: repeat(2, 1fr); }
   .flow-grid, .team-setup-grid { grid-template-columns: 1fr; }
+  .setup-mode-grid { grid-template-columns: 1fr; }
   .remote-join { grid-template-columns: 1fr; margin-inline: 24px; }
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
   .hero-stats div:nth-child(2) { border-right: 0; }
@@ -356,6 +389,12 @@ button { color: inherit; }
   .clue-actions button { flex: 1; }
   .setup-shell { padding: 8px; }
   .setup-card { padding: 22px 15px; }
+  .remote-team-setup { place-items: start stretch; }
+  .setup-mode-button { grid-template-columns: 42px 1fr auto; min-height: 108px; padding: 14px; }
+  .setup-mode-icon { width: 42px; height: 42px; }
+  .setup-projector-stage { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
+  .setup-projector-stage svg { width: 112px; height: 112px; justify-self: center; }
+  .setup-stage-copy h2 { font-size: 19px; }
   .setup-game { display: grid; }
   .setup-game small { margin: 0; }
   .setup-rules { align-items: flex-start; flex-direction: column; gap: 7px; }

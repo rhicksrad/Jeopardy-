@@ -54,6 +54,31 @@ export function RemoteDisplay({ code }: { code: string }) {
     );
   }
 
+  if (state.phase === 'setup') {
+    return (
+      <main className="projector-setup-shell">
+        <header className="projector-setup-header">
+          <div className="mini-brand"><span>V</span><strong>ECC Challenge</strong></div>
+          <div className="display-session-chip"><span>Classroom connected</span><strong>{code}</strong></div>
+        </header>
+        <section className="projector-setup-hero">
+          <p className="section-kicker">Team setup · live from the teacher’s phone</p>
+          <h1>Meet today’s care teams</h1>
+          <p>Team names and avatars will update here while the teacher finishes setup.</p>
+          <div className="projector-game-chip"><span>Today’s game</span><strong>{state.game.title}</strong><small>{state.game.chapterRange}</small></div>
+        </section>
+        <section className="projector-team-grid" aria-label="Class teams">
+          {state.teams.map((team, index) => (
+            <article className="projector-team-card" key={team.color} style={{ '--team-color': team.color } as React.CSSProperties}>
+              <span>{team.avatar}</span><small>Team {index + 1}{index === 0 ? ' · picks first' : ''}</small><strong>{team.name}</strong>
+            </article>
+          ))}
+        </section>
+        <footer className="projector-setup-footer"><span className="status-dot" /> Connected · the game board will appear automatically when the teacher taps Start Game</footer>
+      </main>
+    );
+  }
+
   const activeTeam = state.teams[state.controllingTeam];
 
   return (

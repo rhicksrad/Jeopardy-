@@ -25,10 +25,12 @@ A classroom game for fourth-year veterinary students studying small-animal emerg
 
 ## Phone controller and projector
 
-1. Open the live site on the teacher’s phone, choose a game, configure the teams, and select **Control from this phone**.
-2. The phone creates a six-character classroom code. On the projector, open the same site and enter that code under **Join a teacher’s live game**.
-3. The phone privately displays the correct response and textbook source. The projector receives only the clue until the teacher marks it resolved.
-4. Buzzer selection, lockouts, scores, board control, answer reveals, Clinical Doubles, and Final Case remain synchronized in realtime.
+1. Open the live site on the teacher’s phone, choose a game, and select **Phone + projector**.
+2. The phone creates a six-character classroom code before team naming. On the projector, open the same site and enter that code under **Join a teacher’s live game**.
+3. The projector displays a student-facing team setup page. Names and avatars update live while the teacher edits them on the phone.
+4. The teacher selects **Start game on phone + projector**. Both screens advance to the game board automatically.
+5. During play, the phone privately displays the correct response and textbook source. The projector receives only the clue until the teacher marks it resolved.
+6. Buzzer selection, lockouts, scores, board control, answer reveals, Clinical Doubles, and Final Case remain synchronized in realtime.
 
 Classroom sessions use anonymous Supabase identities and expire after eight hours. Row Level Security permits active-session viewing but restricts inserts, updates, and deletion to the anonymous identity that created the session. The reproducible schema is in `supabase/migrations/`.
 

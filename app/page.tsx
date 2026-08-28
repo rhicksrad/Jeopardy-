@@ -50,6 +50,7 @@ function money(value: number) {
 
 export default function Home() {
   const [screen, setScreen] = useState<'lobby' | 'setup' | 'board'>('lobby');
+  const [setupMode, setSetupMode] = useState<'choose' | 'local' | 'remote'>('choose');
   const [currentGame, setCurrentGame] = useState<Game>(allGames[0]);
   const [selectedGameId, setSelectedGameId] = useState(allGames[0].id);
   const [used, setUsed] = useState<Set<string>>(new Set());
@@ -77,6 +78,7 @@ export default function Home() {
 
   const remoteState = useMemo<RemoteGameState>(() => ({
     version: 1,
+    phase: screen === 'setup' ? 'setup' : 'game',
     game: {
       title: currentGame.title,
       subtitle: currentGame.subtitle,
@@ -112,7 +114,7 @@ export default function Home() {
       source: finalOpen && finalRevealed ? currentGame.final.source : undefined,
     },
     updatedAt: new Date().toISOString(),
-  }), [buzzerTeam, clueCount, controllingTeam, currentGame, finalOpen, finalRevealed, lockedOut, openClue, resolutionNote, revealed, teams, used, wager]);
+  }), [buzzerTeam, clueCount, controllingTeam, currentGame, finalOpen, finalRevealed, lockedOut, openClue, resolutionNote, revealed, screen, teams, used, wager]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -135,7 +137,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!remoteSessionCode || screen !== 'board') return;
+    if (!remoteSessionCode || (screen !== 'setup' && screen !== 'board')) return;
     if (remoteSyncTimer.current) window.clearTimeout(remoteSyncTimer.current);
     remoteSyncTimer.current = window.setTimeout(() => {
       updateRemoteSession(remoteSessionCode, remoteState).catch((caught: unknown) => {
@@ -150,6 +152,9 @@ export default function Home() {
   const openSetup = (game: Game) => {
     setCurrentGame(game);
     setTeams(initialTeams);
+    setRemoteSessionCode('');
+    setRemoteError('');
+    setSetupMode('choose');
     setScreen('setup');
   };
 
@@ -171,12 +176,13 @@ export default function Home() {
     setScreen('board');
   };
 
-  const startRemoteGame = async () => {
+  const startRemoteSetup = async () => {
     setRemoteStarting(true);
     setRemoteError('');
     const normalizedTeams = teams.map((team, index) => ({ ...team, name: team.name.trim() || `Team ${index + 1}`, score: 0 }));
     const initialRemoteState: RemoteGameState = {
       ...remoteState,
+      phase: 'setup',
       teams: normalizedTeams,
       controllingTeam: 0,
       used: [],
@@ -201,7 +207,7 @@ export default function Home() {
       setFinalWagers([500, 500, 500]);
       setRemoteSessionCode(code);
       window.history.replaceState({}, '', `${window.location.pathname}?host=${code}`);
-      setScreen('board');
+      setSetupMode('remote');
     } catch (caught: unknown) {
       setRemoteError(caught instanceof Error ? caught.message : 'Could not create the classroom session.');
     } finally {
@@ -209,9 +215,26 @@ export default function Home() {
     }
   };
 
+  const startConnectedGame = () => {
+    setUsed(new Set());
+    setTeams((previous) => previous.map((team, index) => ({ ...team, name: team.name.trim() || `Team ${index + 1}`, score: 0 })));
+    setControllingTeam(0);
+    setBuzzerTeam(null);
+    setLockedOut(new Set());
+    setResolutionNote('');
+    setOpenClue(null);
+    setRevealed(false);
+    setFinalOpen(false);
+    setFinalRevealed(false);
+    setFinalScored(new Set());
+    setFinalWagers([500, 500, 500]);
+    setScreen('board');
+  };
+
   const returnToLobby = () => {
     setRemoteSessionCode('');
     setRemoteError('');
+    setSetupMode('choose');
     window.history.replaceState({}, '', window.location.pathname);
     setScreen('lobby');
   };
@@ -415,13 +438,38 @@ export default function Home() {
   }
 
   if (screen === 'setup') {
+    if (setupMode === 'choose') {
+      return (
+        <main className="setup-shell">
+          <section className="setup-card setup-choice-card" aria-labelledby="setup-choice-heading">
+            <button type="button" className="setup-back" onClick={returnToLobby}>← Back to games</button>
+            <p className="section-kicker">Step 1 · Choose your screens</p>
+            <h1 id="setup-choice-heading">How will the class play?</h1>
+            <p className="setup-intro">For a classroom, connect the projector first. Team naming happens next and appears live for the students.</p>
+            <div className="setup-game"><span>Selected game</span><strong>{currentGame.title}</strong><small>{currentGame.chapterRange}</small></div>
+            {remoteError && <p className="remote-error setup-error" role="alert">{remoteError}</p>}
+            <div className="setup-mode-grid">
+              <button type="button" className="setup-mode-button recommended" onClick={startRemoteSetup} disabled={remoteStarting}><span className="setup-mode-icon">📱</span><span><small>Recommended for class</small><strong>{remoteStarting ? 'Creating classroom…' : 'Phone + projector'}</strong><em>Create the projector code first, then name teams on the phone.</em></span><b>→</b></button>
+              <button type="button" className="setup-mode-button" onClick={() => setSetupMode('local')}><span className="setup-mode-icon">▣</span><span><small>Simple option</small><strong>One screen only</strong><em>Name teams and run everything from this device.</em></span><b>→</b></button>
+            </div>
+          </section>
+        </main>
+      );
+    }
+
     return (
-      <main className="setup-shell">
+      <main className={`setup-shell ${setupMode === 'remote' ? 'remote-team-setup' : ''}`}>
         <section className="setup-card" aria-labelledby="setup-heading">
-          <button type="button" className="setup-back" onClick={returnToLobby}>← Back to games</button>
-          <p className="section-kicker">60-second setup</p>
+          <button type="button" className="setup-back" onClick={setupMode === 'remote' ? confirmReturnToLobby : () => setSetupMode('choose')}>{setupMode === 'remote' ? '← Leave classroom' : '← Change screen setup'}</button>
+          {setupMode === 'remote' && remoteSessionCode && (
+            <section className="setup-projector-stage" aria-label="Connect the projector">
+              <div className="setup-stage-copy"><p className="section-kicker">Step 1 · Connect projector</p><h2>Enter code <strong>{remoteSessionCode}</strong></h2><p>On the projector, open this website and enter the code under “Join a teacher’s live game.” Students will then see the team setup update live.</p><a href={`${window.location.pathname}?display=${remoteSessionCode}`} target="_blank" rel="noreferrer">Test projector view ↗</a></div>
+              <QRCodeSVG value={`${window.location.origin}${window.location.pathname}?display=${remoteSessionCode}`} size={132} bgColor="#ffffff" fgColor="#03143f" level="M" />
+            </section>
+          )}
+          <p className="section-kicker">{setupMode === 'remote' ? 'Step 2 · Build the teams' : 'Step 1 · Build the teams'}</p>
           <h1 id="setup-heading">Name your care teams</h1>
-          <p className="setup-intro">Choose a name and avatar for each student group. Team 1 begins with board control.</p>
+          <p className="setup-intro">Choose a name and avatar for each student group. {setupMode === 'remote' ? 'The projector updates as you type. ' : ''}Team 1 begins by picking the first clue.</p>
           <div className="setup-game"><span>Playing</span><strong>{currentGame.title}</strong><small>{currentGame.chapterRange}</small></div>
           <div className="team-setup-grid">
             {teams.map((team, teamIndex) => (
@@ -434,11 +482,7 @@ export default function Home() {
           </div>
           <div className="setup-rules"><span>① Control team picks a clue</span><span>② All teams may answer</span><span>③ Correct team picks next</span></div>
           {remoteError && <p className="remote-error setup-error" role="alert">{remoteError}</p>}
-          <div className="setup-launch-grid">
-            <button type="button" className="start-game-button local-start-button" onClick={startGame}><span><small>One screen</small>Start on this device</span><b>→</b></button>
-            <button type="button" className="start-game-button remote-start-button" onClick={startRemoteGame} disabled={remoteStarting}><span><small>Recommended</small>{remoteStarting ? 'Creating classroom…' : 'Control from this phone'}</span><b>📱</b></button>
-          </div>
-          <p className="setup-device-note"><strong>Typical classroom:</strong> choose “Control from this phone,” then enter the code on the classroom projector.</p>
+          <button type="button" className={`start-game-button ${setupMode === 'remote' ? 'remote-start-button' : 'local-start-button'}`} onClick={setupMode === 'remote' ? startConnectedGame : startGame}><span><small>{setupMode === 'remote' ? 'Step 3 · Projector advances automatically' : 'Step 2'}</small>{setupMode === 'remote' ? 'Start game on phone + projector' : 'Start game on this device'}</span><b>→</b></button>
         </section>
       </main>
     );

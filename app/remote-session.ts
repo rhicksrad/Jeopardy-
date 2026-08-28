@@ -23,6 +23,7 @@ export type RemoteOpenClue = {
 
 export type RemoteGameState = {
   version: 1;
+  phase: 'setup' | 'game';
   game: {
     title: string;
     subtitle: string;
